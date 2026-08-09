@@ -1,0 +1,4 @@
+# S1 redundancy sweep. Support-collapse channel excluded; terrain held at the primary hurst and gradient except in the terrain_arm rows. n_seeds is 20 at gate configurations and 5 elsewhere. R is NA when delta_C is at or below the floor.
+delta_one,delta_closure,R,sd_seed,n_seeds,delta_c_floor,intervention_side,below_noise_floor,n_closure,n_identified,reason,k,sigma,phi,realised_overlap,hurst,gradient_m_per_km,terrain_arm,gate_configuration,auc_mean,prevalence,n_cells,extent_km2,block_size_km,buffer_m,nested_cv,estimator,folds_checked,n_blocks
+0.138625,0.138625,0.0,0.004251,2,0.05,feature,False,1,1,,4,0.1,0.0,0.15,0.7,0.15,False,False,0.93027,0.18,8000,943.7,1.8,1800.0,True,random_forest,5,319
+0.000505,0.10917,0.995373,0.037832,2,0.05,feature,True,4,1,,4,0.1,1.0,1.0,0.7,0.15,False,True,0.783995,0.18,8000,943.7,1.8,1800.0,True,random_forest,5,319
