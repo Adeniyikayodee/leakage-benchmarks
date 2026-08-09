@@ -165,3 +165,21 @@ def test_the_audit_report_says_what_it_found():
     assert len(report.ladder) == 3
     assert report.to_dict()["n_closure"] == 2
     assert any("recovers almost none" in w for w in report.warnings)
+
+
+def test_a_buffer_without_blocking_is_refused():
+    """Found by S3. Under a random split the test cells are scattered, so the
+    buffer removes very nearly the whole training set and the run dies several
+    folds later with a confusing message. The naive arm has no buffer."""
+    X, y, coords = toy_problem()
+    with pytest.raises(ValueError, match="only meaningful with spatial blocking"):
+        evaluate(X, y, coords, seed=0,
+                 protocol=Protocol(blocking=False, buffer_m=300.0, nested=False))
+
+
+def test_the_unblocked_arm_runs_when_the_buffer_is_dropped():
+    X, y, coords = toy_problem()
+    score = evaluate(X, y, coords, seed=0,
+                     protocol=Protocol(blocking=False, buffer_m=0.0,
+                                       nested=False, n_estimators=40))
+    assert not score.blocking and score.buffer_m == 0.0

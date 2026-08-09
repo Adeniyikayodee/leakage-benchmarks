@@ -206,6 +206,16 @@ def evaluate(
         raise ValueError("X, y and coords must agree on the number of rows")
     if len(np.unique(y)) < 2:
         raise ValueError("evaluation needs both classes present")
+    if protocol.buffer_m > 0 and not protocol.blocking:
+        # A buffer is part of the blocked design. Under a random split the test
+        # cells are scattered through the domain, so buffering removes very
+        # nearly the whole training set and the run dies with a confusing error
+        # several folds later. The unblocked arm is the naive design the paper
+        # argues against, and the naive design has no buffer. Say so here rather
+        # than silently dropping the buffer, which would hide a caller's mistake.
+        raise ValueError(
+            "a buffer distance is only meaningful with spatial blocking. Set "
+            "buffer_m=0 for the unblocked arm, and record that in the output.")
 
     if protocol.blocking:
         groups = spatial_blocks(coords, protocol.block_size_km * 1000.0, block_origin)
@@ -231,7 +241,11 @@ def evaluate(
 
     scored = np.isfinite(oof)
     if scored.sum() == 0 or len(np.unique(y[scored])) < 2:
-        raise ValueError("no fold produced a scorable prediction")
+        raise ValueError(
+            f"no fold produced a scorable prediction over {len(folds)} folds. "
+            f"With buffer_m={protocol.buffer_m:g} on {len(y):,} cells this is "
+            f"usually the buffer emptying the training side; check that the "
+            f"buffer is smaller than the block size ({protocol.block_size_km} km).")
 
     return Score(
         roc_auc=float(roc_auc_score(y[scored], oof[scored])),

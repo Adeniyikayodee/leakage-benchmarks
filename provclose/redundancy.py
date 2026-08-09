@@ -217,12 +217,19 @@ def assess(
     if not closure:
         raise ValueError(f"the closure of {list(leaks)} is empty; check the declared DAG")
 
+    # When the closure is exactly the identified leaks, delta_C is delta_1 by
+    # definition and evaluating it again is duplicate work. This is the whole
+    # phi = 0 regime, so it is worth skipping rather than paying for twice.
+    same = set(closure) == set(leaks)
+
     full, ones, closures = [], [], []
     for i in seed_indices:
         m_all = score(features, i)
         full.append(m_all)
-        ones.append(m_all - score(_remove(features, leaks), i))
-        closures.append(m_all - score(_remove(features, closure), i))
+        drop_one = m_all - score(_remove(features, leaks), i)
+        ones.append(drop_one)
+        closures.append(drop_one if same
+                        else m_all - score(_remove(features, closure), i))
 
     mean_one = float(np.mean(ones))
     mean_closure = float(np.mean(closures))

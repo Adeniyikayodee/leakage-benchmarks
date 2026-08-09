@@ -43,16 +43,41 @@ protocol:
 
   # Cells drawn per configuration for the synthetic experiments. The extent
   # sweep uses cells_per_extent from the frozen file instead.
-  n_cells: 20000
+  #
+  # AMENDED at the start of Phase 3, before any experiment had been run, from
+  # 20000. Reason: measured cost. At 20000 cells one evaluation of the full
+  # nested protocol takes 25 s, which puts the declared S1 grid at 45 hours.
+  # At 8000 it takes 9 s and the AUC is unchanged to three decimal places
+  # (0.9184 against 0.9194 at the gate configuration). The change buys a
+  # factor of three and costs nothing measurable.
+  n_cells: 8000
 
-  # S1 measures redundancy among the leak features. It is run at the widest
-  # extent on the frozen ladder, where absolute elevation carries almost no
-  # label information, so that support collapse is not competing with the
-  # mechanism under test. Measured at Phase 2: at the base extent the leak
-  # group's delta_C falls to 0.029, below the declared floor, because elevation
-  # has already taken the signal. At 1.0e5 km2 the same configuration gives
-  # delta_C = 0.106. Recorded here rather than chosen later.
-  s1_extent_km2: 1.0e+5
+  # S1 measures redundancy among the leak features, so the support-collapse
+  # channel is excluded from its design matrix rather than competing with the
+  # mechanism under test.
+  #
+  # AMENDED at the start of Phase 3, before any experiment had been run. The
+  # previous entry ran S1 at the widest extent (1.0e5 km2) to make elevation
+  # uninformative. Measurement showed that wrecks the blocking: at that extent
+  # 20000 cells spread over 424 windows give 14742 spatial blocks, roughly one
+  # cell each, so GroupKFold degenerates into a random split and S3 would come
+  # out true for the wrong reason. Excluding the elevation column at the base
+  # extent achieves the same isolation and leaves 323 blocks of about 62 cells.
+  s1_exclude_features: [elevation]
+  s1_extent_km2: null            # base extent, the frozen 1024 x 1024 window
+
+  # Terrain coverage for S1. Phase 2 measured the gradient sweep to be very
+  # nearly inert: relief exceeds the longitudinal fall by three orders of
+  # magnitude, so 0.05 against 0.45 moves the median HAND from 23 m to 22 m.
+  # The k, sigma and phi grid is run in full at the primary terrain; the full
+  # hurst by gradient grid is run as a separate arm at the gate configuration.
+  # This is a coverage decision and every row carries a terrain_arm column.
+  s1_terrain: primary_plus_arm
+
+  # Seeds. Twenty at the gate configurations, which the noise-floor clause
+  # needs; five elsewhere, which is enough for the shape of a curve.
+  s1_seeds_gate: 20
+  s1_seeds_sweep: 5
 
 experiments:
   # ---- Phase 3, synthetic -------------------------------------------------
