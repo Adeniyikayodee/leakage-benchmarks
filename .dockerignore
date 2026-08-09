@@ -1,0 +1,12 @@
+.git
+.github
+.pytest_cache
+**/__pycache__
+**/*.pyc
+outputs
+data
+docs
+paper/figures
+paper/main.pdf
+*.tar.gz
+.DS_Store

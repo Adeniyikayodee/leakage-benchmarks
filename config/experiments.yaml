@@ -1,0 +1,101 @@
+# config/experiments.yaml
+#
+# Registry of every experiment, its script, its output table, and the claim it
+# discharges. Filled in as each experiment lands. The `kills` column ties each
+# run back to the alternative explanations in PLAN.md section 1.3, so that an
+# alternative cannot quietly end up with no experiment against it.
+#
+# tests/test_config.py asserts that every A-number in PLAN.md section 1.3
+# appears in at least one `kills` list once the corresponding phase is done.
+
+schema_version: 1
+
+defaults:
+  metrics: [roc_auc, pr_auc, brier]
+  report_prevalence: true
+  n_seeds: 20
+  n_block_seeds: 4
+  nested_cv: true
+
+experiments:
+  # ---- Phase 3, synthetic -------------------------------------------------
+  - id: s1
+    script: experiments/s1_redundancy.py
+    output: outputs/tables/s1_redundancy.csv
+    sweep: [k, sigma, phi]
+    kills: [A5]
+    status: not_started
+
+  - id: s2
+    script: experiments/s2_extent.py
+    output: outputs/tables/s2_extent.csv
+    sweep: [extent_km2]
+    kills: []
+    status: not_started
+
+  - id: s3
+    script: experiments/s3_blocking.py
+    output: outputs/tables/s3_blocking.csv
+    sweep: [blocking_enabled, block_size_km]
+    kills: [A3]
+    status: not_started
+
+  - id: s4
+    script: experiments/s4_recovery.py
+    output: outputs/tables/s4_recovery.csv
+    sweep: [k]
+    kills: [A6]
+    status: not_started
+
+  # ---- Phase 5, real data -------------------------------------------------
+  - id: r0
+    script: experiments/r0_baseline.py
+    output: outputs/tables/r0_baseline.csv
+    sweep: [seed, block_seed]
+    kills: [A7]
+    status: not_started
+
+  - id: r1
+    script: experiments/r1_nested_extent.py
+    output: outputs/tables/r1_extent_auc.csv
+    sweep: [extent_km2, resolution_m]
+    kills: []
+    status: not_started
+
+  - id: r2
+    script: experiments/r2_transfer.py
+    output: outputs/tables/r2_transfer.csv
+    sweep: [basin]
+    kills: [A1]
+    status: not_started
+
+  - id: r3
+    script: experiments/r3_ablation.py
+    output: outputs/tables/r3_ablation.csv
+    sweep: [basin, ablation_rung, block_size_km]
+    kills: [A3]
+    status: not_started
+
+  - id: r4
+    script: experiments/r4_indep_labels.py
+    output: outputs/tables/r4_indep_labels.csv
+    sweep: [label_source]
+    kills: [A4]
+    status: not_started
+
+  - id: r5
+    script: experiments/r5_model_class.py
+    output: outputs/tables/r5_model_class.csv
+    sweep: [estimator]
+    kills: [A2]
+    status: not_started
+
+  # ---- Phase 6, literature ------------------------------------------------
+  - id: l1
+    script: experiments/l1_literature_scatter.py
+    output: outputs/tables/l1_literature.csv
+    sweep: []
+    kills: []
+    status: not_started
+    # Non-systematic, single-coder, no prevalence claim. PLAN.md Phase 6.
+    # This caveat is repeated in the CSV header and in the paper.

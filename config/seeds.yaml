@@ -1,0 +1,50 @@
+# config/seeds.yaml
+#
+# Every random operation in this repository draws its seed from this file.
+# Nothing calls numpy.random directly, no estimator is constructed on its
+# default seed, and no split is drawn without a declared namespace.
+# PLAN.md prime directive 3. provclose._seeds is the only sanctioned reader.
+#
+# Seeds are DERIVED, not listed. A single master is combined with a namespace
+# string and an integer index through SHA-256. Two consequences, both wanted:
+# adding a namespace never perturbs the seeds of an existing one, and changing
+# the master moves the entire tree together so a re-run is unambiguous.
+
+schema_version: 1
+
+master: 20260809
+
+# Sweep sizes. Mirrored in config/synth.yaml, and asserted equal by
+# tests/test_config.py, because the seed tree's shape has to be known without
+# reading the frozen generator spec.
+sweeps:
+  n_seeds: 20 # model and data seeds per configuration
+  n_block_seeds: 4 # spatial-block-origin seeds per model seed
+
+# The full namespace set. Listed so it is auditable and so a typo raises
+# instead of silently producing a fresh, undeclared stream.
+namespaces:
+  - synth.terrain # fractional Brownian surface
+  - synth.latent # latent factor draws
+  - synth.subsets # leak-feature subset assignment, the phi mechanism
+  - synth.noise # observation noise on leak features
+  - synth.physical # noise on the genuine causal descriptors
+  - split.block_origin # spatial block grid offset
+  - split.fold_assign # block to fold assignment
+  - split.nested_inner # inner loop of the nested CV
+  - sample.extent # constant-N subsampling at each extent
+  - sample.label_pool # positive and negative draw from the label pool
+  - model.random_forest
+  - model.xgboost
+  - model.logistic_regression
+  - model.mlp
+  - permutation.delta_c # paired permutation test for Delta_C
+  - bootstrap.ci
+
+# Asserted by tests/test_determinism.py and exported by paper/build.sh.
+environment:
+  pythonhashseed: 0
+  source_date_epoch: 1735689600 # 2025-01-01T00:00:00Z, fixed
+  matplotlib:
+    pdf_fonttype: 42
+    svg_hashsalt: "leakage-benchmarks"

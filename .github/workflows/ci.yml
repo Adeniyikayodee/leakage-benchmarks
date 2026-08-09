@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "paper/**"]
+  pull_request:
+  workflow_dispatch:
+
+# Set at the workflow level so it is in place before any interpreter starts.
+env:
+  PYTHONHASHSEED: "0"
+  SOURCE_DATE_EPOCH: "1735689600"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the pinned stack
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.lock
+          python -m pip install -e .
+
+      - name: Tests
+        run: python -m pytest -q
+
+      - name: Style linter
+        run: python scripts/style_lint.py
+
+      - name: Numbers manifest
+        run: python scripts/emit_numbers.py
+
+      # The frozen generator specification is the paper's answer to "you tuned
+      # it". An amendment is allowed, but it has to be deliberate, so CI says
+      # loudly when the file has moved since the freeze commit.
+      - name: Report the frozen specification's history
+        run: |
+          echo "config/synth.yaml commits:"
+          git log --format='  %h %ci %s' -- config/synth.yaml
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the analysis container
+        run: |
+          docker build -t leakage-benchmarks:ci .
+          docker run --rm leakage-benchmarks:ci
