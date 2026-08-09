@@ -23,9 +23,12 @@ from . import _determinism as determinism
 from . import _seeds as seeds
 from .audit import AuditReport, audit
 from .dag import CyclicProvenance, Node, NodeKind, ProvenanceDAG, UndeclaredNode
-from .extent import ExtentPoint, ExtentSpec, nested_extents, subsample_constant_n
+from .extent import (ExtentPoint, ExtentSpec, SampleTooSmall, nested_extents,
+                     subsample_constant_n, window_bounds)
+from ._evaluate import Protocol, Score, evaluate, make_estimator, spatial_blocks
 from .redundancy import (
     DEFAULT_DELTA_C_FLOOR,
+    assess,
     InterventionSide,
     LabelSideIntervention,
     RedundancyResult,
@@ -44,6 +47,9 @@ __all__ = [
     "CyclicProvenance",
     "DEFAULT_DELTA_C_FLOOR",
     "ExtentPoint",
+    "Protocol",
+    "SampleTooSmall",
+    "Score",
     "ExtentSpec",
     "InterventionSide",
     "LabelSideIntervention",
@@ -54,14 +60,19 @@ __all__ = [
     "SynthDataset",
     "SynthSpec",
     "UndeclaredNode",
+    "assess",
     "audit",
     "delta_closure",
     "delta_one",
     "determinism",
+    "evaluate",
     "generate",
+    "make_estimator",
     "nested_extents",
     "redundancy_ratio",
     "seed_sd",
     "seeds",
+    "spatial_blocks",
     "subsample_constant_n",
+    "window_bounds",
 ]

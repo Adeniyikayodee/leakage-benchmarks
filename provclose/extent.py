@@ -48,17 +48,34 @@ class ExtentPoint:
     sd_seed: float
 
 
+class SampleTooSmall(ValueError):
+    """Raised when the pool cannot supply the declared constant-N budget."""
+
+
 def nested_extents(
     centre: tuple[float, float],
     extents_km2: Sequence[float],
     resolution_m: float,
+    cells_drawn: int,
 ) -> list[ExtentSpec]:
     """Concentric windows about a fixed centre, smallest first.
 
     Nested rather than disjoint, so every larger window contains every smaller
-    one and the curve cannot be explained by having moved to different ground.
+    one and a falling curve cannot be explained by having moved to different
+    ground. Resolution is held fixed across the ladder, which is what keeps the
+    extent effect from being read off a change of pixel size.
     """
-    raise NotImplementedError("Phase 2")
+    extents = sorted(float(e) for e in extents_km2)
+    if extents and extents[0] <= 0:
+        raise ValueError("extents must be positive")
+    return [ExtentSpec(extent_km2=e, resolution_m=float(resolution_m),
+                       cells_drawn=int(cells_drawn)) for e in extents]
+
+
+def window_bounds(centre: tuple[float, float], extent_km2: float) -> tuple[float, float, float, float]:
+    """Square window of the given area about ``centre``, in metres."""
+    half = float(np.sqrt(extent_km2 * 1e6)) / 2.0
+    return (centre[0] - half, centre[1] - half, centre[0] + half, centre[1] + half)
 
 
 def subsample_constant_n(
@@ -67,11 +84,41 @@ def subsample_constant_n(
     rng: np.random.Generator,
     *,
     stratify: bool = True,
+    prevalence: float | None = None,
 ) -> np.ndarray:
     """Draw exactly ``n`` indices, holding prevalence fixed when ``stratify``.
 
-    Raises when the pool cannot supply ``n``, rather than quietly returning a
-    smaller sample and reintroducing the confound the constant-N design exists
-    to remove.
+    The control that makes the extent effect identifiable, per DECISIONS.md C6.
+    Without it a falling curve is equally well explained by sample size, and the
+    figure means nothing.
+
+    Raises when the pool cannot supply ``n``. Quietly returning a smaller sample
+    would put back exactly the confound this function exists to remove, and it
+    would do it silently, which is worse.
     """
-    raise NotImplementedError("Phase 2")
+    labels = np.asarray(labels).astype(int)
+    if n <= 0:
+        raise ValueError(f"n must be positive, got {n}")
+    if n > labels.size:
+        raise SampleTooSmall(
+            f"asked for {n:,} cells from a pool of {labels.size:,}")
+
+    if not stratify:
+        return np.sort(rng.choice(labels.size, size=n, replace=False))
+
+    positives = np.flatnonzero(labels == 1)
+    negatives = np.flatnonzero(labels == 0)
+    target = float(labels.mean() if prevalence is None else prevalence)
+    n_pos = int(round(n * target))
+    n_neg = n - n_pos
+    if n_pos > positives.size or n_neg > negatives.size:
+        raise SampleTooSmall(
+            f"asked for {n_pos:,} positives and {n_neg:,} negatives from a pool "
+            f"of {positives.size:,} and {negatives.size:,}")
+
+    picked = np.concatenate([
+        rng.choice(positives, size=n_pos, replace=False),
+        rng.choice(negatives, size=n_neg, replace=False),
+    ])
+    picked.sort()
+    return picked

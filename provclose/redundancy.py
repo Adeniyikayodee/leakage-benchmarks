@@ -16,8 +16,9 @@ two different tasks and differencing them is a category error. This module
 raises rather than returning a number, because returning one would make the
 error invisible, and the paper's own subject is errors that stay invisible.
 
-Phase 1 fixes the interfaces and implements the guard and the arithmetic.
-The two model-fitting quantities arrive in Phase 2.
+``assess`` takes the evaluation protocol as a callable rather than assuming
+one, so the same assessment runs on a synthetic grid, on a basin, or on the
+tabular toy example in the package README.
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ import math
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Sequence
+
+import numpy as np
 
 __all__ = [
     "InterventionSide",
@@ -36,6 +39,7 @@ __all__ = [
     "delta_closure",
     "redundancy_ratio",
     "seed_sd",
+    "assess",
 ]
 
 DEFAULT_DELTA_C_FLOOR = 0.05
@@ -80,6 +84,26 @@ class RedundancyResult:
     side: InterventionSide = InterventionSide.FEATURE
     reason: str = ""
     per_seed: tuple[float, ...] = field(default=())
+    per_seed_delta_one: tuple[float, ...] = field(default=())
+    per_seed_delta_closure: tuple[float, ...] = field(default=())
+    closure: tuple[str, ...] = field(default=())
+    identified_leaks: tuple[str, ...] = field(default=())
+
+    def as_row(self) -> dict:
+        """One flat record, for the output CSV. NA where R is undefined."""
+        return {
+            "delta_one": round(self.delta_one, 6),
+            "delta_closure": round(self.delta_closure, 6),
+            "R": "NA" if self.ratio is None else round(self.ratio, 6),
+            "sd_seed": round(self.sd_seed, 6),
+            "n_seeds": self.n_seeds,
+            "delta_c_floor": self.floor,
+            "intervention_side": self.side.value,
+            "below_noise_floor": bool(self.below_noise_floor),
+            "n_closure": len(self.closure),
+            "n_identified": len(self.identified_leaks),
+            "reason": self.reason,
+        }
 
     @property
     def defined(self) -> bool:
@@ -141,11 +165,87 @@ def seed_sd(values: Sequence[float]) -> float:
     return math.sqrt(sum((v - mean) ** 2 for v in values) / n)
 
 
-def delta_one(*args, **kwargs) -> float:
-    """M(S) - M(S \\ L). Feature-side removal of one identified shortcut."""
-    raise NotImplementedError("Phase 2")
+def _remove(features: Sequence[str], removed) -> tuple[str, ...]:
+    removed = set(removed)
+    kept = tuple(f for f in features if f not in removed)
+    if not kept:
+        raise ValueError("removing the closure would leave no features at all")
+    return kept
 
 
-def delta_closure(*args, **kwargs) -> float:
+def delta_one(score, features: Sequence[str], leaks: Sequence[str], seed_index: int = 0) -> float:
+    """M(S) - M(S \\ L). Feature-side removal of the identified shortcuts."""
+    features = tuple(features)
+    return score(features, seed_index) - score(_remove(features, leaks), seed_index)
+
+
+def delta_closure(score, features: Sequence[str], closure, seed_index: int = 0) -> float:
     """M(S) - M(S \\ C(L)). Feature-side removal of the provenance closure."""
-    raise NotImplementedError("Phase 2")
+    features = tuple(features)
+    return score(features, seed_index) - score(_remove(features, closure), seed_index)
+
+
+def assess(
+    score,
+    features: Sequence[str],
+    dag,
+    leaks: Sequence[str],
+    *,
+    seed_indices: Sequence[int],
+    floor: float = DEFAULT_DELTA_C_FLOOR,
+    side: InterventionSide | str = InterventionSide.FEATURE,
+) -> RedundancyResult:
+    """Run both interventions across the seed sweep and report the lot.
+
+    ``score(feature_names, seed_index) -> float`` is the evaluation protocol,
+    passed in rather than assumed, so the same assessment works on a synthetic
+    grid, a basin, or the tabular toy example in the README.
+
+    The noise floor is the spread of the full model's metric across seeds. That
+    is the quantity the paper's claim is stated against, so it is the one
+    reported, and it is computed from the same runs rather than from a separate
+    pass that might not share their conditions.
+    """
+    side = InterventionSide(side)
+    if side is InterventionSide.LABEL:
+        raise LabelSideIntervention(
+            "R is defined for feature-side interventions only. See DECISIONS.md C4."
+        )
+
+    features = tuple(features)
+    closure = tuple(sorted(dag.closure(leaks)))
+    if not closure:
+        raise ValueError(f"the closure of {list(leaks)} is empty; check the declared DAG")
+
+    full, ones, closures = [], [], []
+    for i in seed_indices:
+        m_all = score(features, i)
+        full.append(m_all)
+        ones.append(m_all - score(_remove(features, leaks), i))
+        closures.append(m_all - score(_remove(features, closure), i))
+
+    mean_one = float(np.mean(ones))
+    mean_closure = float(np.mean(closures))
+    sd = seed_sd(full) if len(full) > 1 else 0.0
+    ratio = redundancy_ratio(mean_one, mean_closure, side=side, floor=floor)
+
+    reason = ""
+    if ratio is None:
+        reason = (f"delta_C = {mean_closure:.4f} is at or below the floor of "
+                  f"{floor}; a benchmark with no shortcut has no repair to assess")
+
+    return RedundancyResult(
+        delta_one=mean_one,
+        delta_closure=mean_closure,
+        ratio=ratio,
+        sd_seed=sd,
+        n_seeds=len(full),
+        floor=floor,
+        side=side,
+        reason=reason,
+        per_seed=tuple(full),
+        per_seed_delta_one=tuple(ones),
+        per_seed_delta_closure=tuple(closures),
+        closure=closure,
+        identified_leaks=tuple(leaks),
+    )

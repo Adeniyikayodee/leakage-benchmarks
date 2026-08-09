@@ -30,12 +30,20 @@ def test_public_names_are_importable():
         assert hasattr(provclose, name), f"{name} is in __all__ but not importable"
 
 
-def test_unimplemented_pieces_say_which_phase_they_arrive_in():
-    for fn in (provclose.delta_one, provclose.delta_closure):
-        with pytest.raises(NotImplementedError, match="Phase"):
-            fn()
-    with pytest.raises(NotImplementedError, match="Phase"):
-        provclose.ProvenanceDAG()
+def test_nothing_on_the_public_surface_is_still_a_stub():
+    """Phase 2 filled these in. The test changes with them rather than lingering.
+
+    make_figures and build_arxiv are still stubs, but they are scripts rather
+    than package surface and they announce it themselves when run.
+    """
+    import inspect
+
+    for name in provclose.__all__:
+        obj = getattr(provclose, name)
+        if not callable(obj) or inspect.isclass(obj) or name == "determinism":
+            continue
+        source = inspect.getsource(obj)
+        assert "NotImplementedError" not in source, f"{name} is still a stub"
 
 
 # -- the C4 scope condition -----------------------------------------------

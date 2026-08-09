@@ -17,6 +17,43 @@ defaults:
   n_block_seeds: 4
   nested_cv: true
 
+# ---------------------------------------------------------------------------
+# Protocol parameters that config/synth.yaml does not declare.
+#
+# Written and committed at the end of Phase 2, BEFORE any experiment has been
+# run, for the same reason config/synth.yaml was frozen before any code existed.
+# These are degrees of freedom, and a degree of freedom fixed after seeing a
+# result is not a parameter, it is a choice.
+# ---------------------------------------------------------------------------
+protocol:
+  # PLAN.md section 1.4 requires a declared buffer distance. Two block widths at
+  # the smallest swept block size, so the buffer is never wider than a block.
+  buffer_m: 1800
+
+  n_outer_folds: 5
+  n_inner_folds: 3
+  n_estimators: 300
+
+  # Searched inside the training fold only, never on the fold being scored.
+  hyperparameters:
+    random_forest: {min_samples_leaf: [1, 4, 16]}
+    xgboost: {max_depth: [3, 6]}
+    logistic_regression: {C: [0.1, 1.0, 10.0]}
+    mlp: {alpha: [1.0e-4, 1.0e-2]}
+
+  # Cells drawn per configuration for the synthetic experiments. The extent
+  # sweep uses cells_per_extent from the frozen file instead.
+  n_cells: 20000
+
+  # S1 measures redundancy among the leak features. It is run at the widest
+  # extent on the frozen ladder, where absolute elevation carries almost no
+  # label information, so that support collapse is not competing with the
+  # mechanism under test. Measured at Phase 2: at the base extent the leak
+  # group's delta_C falls to 0.029, below the declared floor, because elevation
+  # has already taken the signal. At 1.0e5 km2 the same configuration gives
+  # delta_C = 0.106. Recorded here rather than chosen later.
+  s1_extent_km2: 1.0e+5
+
 experiments:
   # ---- Phase 3, synthetic -------------------------------------------------
   - id: s1
