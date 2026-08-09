@@ -1,0 +1,134 @@
+# config/synth.yaml
+#
+# FROZEN GENERATOR SPECIFICATION.
+#
+# Commit this file ALONE, in its own commit, BEFORE writing or running any code
+# that reads it. The commit timestamp is the paper's answer to the objection
+# "you tuned the generator until it produced your result." That defence is worth
+# nothing if this file is committed alongside the experiment that consumes it.
+#
+# Any change after the freeze commit requires a new commit with a stated reason
+# in RESULTS.md, and the paper must disclose that the specification was amended.
+
+schema_version: 1
+frozen: true
+
+# ---------------------------------------------------------------------------
+# Terrain field
+# ---------------------------------------------------------------------------
+terrain:
+  generator: fractional_brownian_surface
+  grid:
+    n_rows: 1024
+    n_cols: 1024
+    cell_size_m: 30
+  hurst: [0.5, 0.7, 0.9]          # roughness sweep
+  channel:
+    imposed: true
+    # Longitudinal gradient. The Katcha window falls 69.2 m across its extent;
+    # the low end brackets near-flat floodplains, the high end steeper reaches.
+    gradient_m_per_km: [0.05, 0.15, 0.45]
+    initiation_threshold_cells: 2000
+
+# ---------------------------------------------------------------------------
+# Ground-truth label
+# ---------------------------------------------------------------------------
+# y is deterministic given the terrain and the latent factors. Because the rule
+# is known exactly, the oracle ceiling baseline (PLAN.md §4) is computable.
+label:
+  rule: depth_to_drainage_below_threshold
+  threshold_m: 2.0
+  n_latent_factors: 8             # m in DECISIONS.md C5
+  prevalence_target: 0.18         # matched to observed floodplain prevalence
+  permanent_water_fraction: 0.04  # for the label-side intervention study (C4)
+
+# ---------------------------------------------------------------------------
+# Feature groups
+# ---------------------------------------------------------------------------
+features:
+
+  # Genuine causal terrain descriptors. Weak but real signal. These are what a
+  # defensible model should be using.
+  physical:
+    n_features: 5
+    signal_to_noise: [0.3, 0.6]
+
+  # Provenance-leaking features: noisy observations of the latent factors that
+  # generate y. k is the redundancy count, sigma the observation noise.
+  #
+  # phi controls SUBSET OVERLAP across leak features, and is the parameter that
+  # keeps S1 from being tautological. Each leak feature observes a random subset
+  # of size `subset_size` drawn from the m latent factors.
+  #   phi = 1.0 -> identical subsets. Fully redundant. Expect R -> 1.
+  #   phi = 0.0 -> disjoint subsets. Each feature carries unique label
+  #                information. Expect R -> 0: single-leak removal IS informative.
+  # R against phi is a reportable result, not a restatement of the setup.
+  leaking:
+    k: [1, 2, 3, 4, 6, 8]
+    sigma: [0.05, 0.10, 0.20]
+    phi: [0.0, 0.25, 0.5, 0.7, 0.85, 1.0]
+    subset_size: 3
+
+  # Support-collapse channel: absolute elevation over a bounded domain.
+  # At small extent this is a near-lookup for y; at large extent it is weak.
+  support_collapse:
+    feature: absolute_elevation
+    extent_km2: [1.0e2, 1.0e3, 1.0e4, 1.0e5, 1.0e6]
+    # Constant-N subsampling, per DECISIONS.md C6. Holding n fixed while extent
+    # varies is what makes the extent effect identifiable rather than confounded
+    # with sample size.
+    cells_per_extent: 200000
+    stratify_by: label
+
+# ---------------------------------------------------------------------------
+# Evaluation
+# ---------------------------------------------------------------------------
+evaluation:
+  estimators: [random_forest, xgboost, logistic_regression, mlp]
+  primary_estimator: random_forest
+  spatial_blocking:
+    enabled: [true, false]        # S3 requires both arms
+    block_size_km: [0.9, 1.8, 3.6, 7.2]
+  nested_cv: true
+  n_seeds: 20
+  n_block_seeds: 4
+  metrics: [roc_auc, pr_auc, brier, reliability]
+
+# ---------------------------------------------------------------------------
+# Redundancy estimator
+# ---------------------------------------------------------------------------
+# R = 1 - delta_1 / delta_C, defined ONLY for feature-side interventions
+# (DECISIONS.md C4). Undefined and reported as NA when delta_C is at or below
+# the floor: a benchmark with no shortcut has no repair to assess.
+redundancy:
+  delta_c_floor: 0.05
+  report_undefined_as: "NA"
+  intervention_side: feature      # label-side interventions are NEVER differenced
+
+# ---------------------------------------------------------------------------
+# GATE 1
+# ---------------------------------------------------------------------------
+# All clauses required. Clause 2 is the sentence the paper prints; gating on it
+# is the point. Failure means the central claim is false as stated: write the
+# observed R surface to RESULTS.md, do not start Phase 4, report to the human.
+gate_1:
+  at:
+    k: 4
+    phi_min: 0.7
+  require:
+    - "R >= 0.80"
+    - "delta_1 < 0.5 * sd_seed"
+    - "delta_C > 0.05"
+  must_hold_across_sigma: 2       # of the three sigma values
+
+# ---------------------------------------------------------------------------
+# Determinism
+# ---------------------------------------------------------------------------
+determinism:
+  master_seed_from: config/seeds.yaml
+  pythonhashseed: 0
+  source_date_epoch: 1735689600   # 2025-01-01T00:00:00Z, fixed
+  matplotlib:
+    pdf_fonttype: 42
+    svg_hashsalt: "leakage-benchmarks"
+    savefig_metadata_creationdate: null
