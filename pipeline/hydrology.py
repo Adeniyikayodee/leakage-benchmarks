@@ -28,10 +28,19 @@ import numpy as np
 from provclose._terrain import (d8_receivers, fill_depressions, flow_accumulation,
                                 height_above_drainage)
 
-__all__ = ["RoutedBasin", "drainage_density", "initiation_cells_for_density",
-           "route"]
+__all__ = ["RoutedBasin", "WindowTooLarge", "drainage_density",
+           "initiation_cells_for_density", "route"]
+
+
+class WindowTooLarge(MemoryError):
+    """Raised when a window would not fit in memory. Split it instead."""
 
 OCEAN_ELEVATION = -1.0e4
+
+# Measured, not guessed. Routing at 9M cells takes 36 s and holds about six
+# arrays of the grid, so 150M cells is roughly 7 GB and 10 minutes. Above that
+# a window should be split rather than swapped.
+MAX_CELLS = 150_000_000
 
 
 @dataclass(frozen=True)
@@ -108,6 +117,14 @@ def route(dem: np.ndarray, *, cell_size_m: float, target_density: float,
     valid = np.isfinite(dem)
     if not valid.any():
         raise ValueError("window contains no valid elevation")
+    if dem.size > MAX_CELLS:
+        raise WindowTooLarge(
+            f"{dem.size / 1e6:.0f}M cells exceeds the {MAX_CELLS / 1e6:.0f}M "
+            f"limit. Routing holds about six arrays of this size, so this "
+            f"window would need roughly {dem.size * 8 * 6 / 1e9:.0f} GB. Split "
+            f"the extent into separately routed windows: HAND is height above "
+            f"the NEAREST drainage, so it is local, and a wide domain is many "
+            f"windows rather than one enormous one.")
 
     routing_surface = np.where(valid, dem, OCEAN_ELEVATION)
     z_filled = fill_depressions(routing_surface)

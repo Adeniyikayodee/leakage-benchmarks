@@ -41,3 +41,8 @@ arxiv_submission.tar.gz
 # In-progress experiment tables. The finished table is moved into place
 # atomically when the run completes.
 outputs/tables/.partial/
+
+# Bulk source data, re-downloadable from the public endpoints in
+# config/basins.yaml. Not committed.
+data/raw/
+data/interim/

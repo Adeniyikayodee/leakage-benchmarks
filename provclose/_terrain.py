@@ -187,28 +187,62 @@ def fill_depressions(z: np.ndarray) -> np.ndarray:
     direction, so D8 has a defined receiver everywhere except the outlets.
     """
     n_rows, n_cols = z.shape
-    filled = np.empty_like(z, dtype=float)
-    closed = np.zeros(z.shape, dtype=bool)
-    heap: list[tuple[float, int, int]] = []
 
-    border = [(r, c) for r in (0, n_rows - 1) for c in range(n_cols)]
-    border += [(r, c) for c in (0, n_cols - 1) for r in range(1, n_rows - 1)]
-    for r, c in border:
-        filled[r, c] = z[r, c]
-        closed[r, c] = True
-        heap.append((float(z[r, c]), r, c))
+    # Worked on a padded, flattened copy. Three things this buys, and none of
+    # them changes a single output value:
+    #
+    #   the heap holds (elevation, flat_index) rather than (elevation, row,
+    #   col), which allocates one fewer object per push. The padded flat index
+    #   is monotone in (row, col) lexicographic order, so ties break exactly as
+    #   they did before and the epsilon increments land on the same cells;
+    #
+    #   an infinite border removes the bounds check from the inner loop, which
+    #   runs eight times per cell;
+    #
+    #   local names for the hot lookups.
+    #
+    # Verified bit-identical against the previous implementation over random
+    # surfaces in tests/test_terrain_equivalence.py. It has to be: this
+    # function produced the committed S1 and S2 tables.
+    stride = n_cols + 2
+    padded = np.full((n_rows + 2, n_cols + 2), np.inf, dtype=float)
+    padded[1:-1, 1:-1] = z
+    flat_z = padded.ravel()
+
+    filled = np.full(flat_z.shape, np.inf, dtype=float)
+    # The padding ring stays closed forever, which is what removes the bounds
+    # check: a neighbour step can land on it but never walks past it.
+    closed_grid = np.ones((n_rows + 2, stride), dtype=bool)
+    closed_grid[1:-1, 1:-1] = False
+    closed = closed_grid.ravel()
+
+    offsets = (-stride - 1, -stride, -stride + 1, -1, 1, stride - 1, stride, stride + 1)
+
+    grid = np.arange(flat_z.size).reshape(n_rows + 2, stride)
+    border = np.concatenate([grid[1, 1:-1], grid[-2, 1:-1],
+                             grid[2:-2, 1], grid[2:-2, -2]])
+    heap = []
+    for idx in sorted(int(i) for i in border):
+        filled[idx] = flat_z[idx]
+        closed[idx] = True
+        heap.append((float(flat_z[idx]), idx))
     heapq.heapify(heap)
 
+    push, pop = heapq.heappush, heapq.heappop
+    eps = _EPS
     while heap:
-        elevation, r, c = heapq.heappop(heap)
-        for dr, dc in NEIGHBOURS:
-            nr, nc = r + dr, c + dc
-            if 0 <= nr < n_rows and 0 <= nc < n_cols and not closed[nr, nc]:
-                closed[nr, nc] = True
-                raised = max(float(z[nr, nc]), elevation + _EPS)
-                filled[nr, nc] = raised
-                heapq.heappush(heap, (raised, nr, nc))
-    return filled
+        elevation, idx = pop(heap)
+        for off in offsets:
+            n = idx + off
+            if not closed[n]:
+                closed[n] = True
+                raised = flat_z[n]
+                floor = elevation + eps
+                if floor > raised:
+                    raised = floor
+                filled[n] = raised
+                push(heap, (raised, n))
+    return filled.reshape(n_rows + 2, stride)[1:-1, 1:-1].copy()
 
 
 def d8_receivers(z_filled: np.ndarray, cell_size_m: float) -> np.ndarray:

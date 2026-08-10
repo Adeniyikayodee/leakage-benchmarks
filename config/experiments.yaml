@@ -102,6 +102,26 @@ protocol:
   # synthetic generator hit at Phase 2.
   max_depression_fraction: 0.20
 
+  # R1's extent ladder is built from MANY separately routed windows, not one
+  # enormous one. Declared at Phase 4, before R1 runs, with the measurement
+  # behind it.
+  #
+  # One routed window of 1.0e6 km2 at 30 m is 1.1 billion cells and about 50 GB,
+  # which is not a compute budget question but an impossibility. It is also the
+  # wrong object: HAND is height above the NEAREST drainage, so it is local, and
+  # a million square kilometres is many drainage systems rather than one. The
+  # ladder therefore samples from an increasing number of independently routed
+  # basin windows, which is exactly how the synthetic generator builds its own
+  # extent ladder, so the two legs stay comparable.
+  #
+  # Measured basin sizes in the declared candidate pool, from HydroBASINS
+  # level 6 over Africa and South America, n = 4,326: median 7,361 km2, p90
+  # 22,462, max 94,663. At 30 m that is 8.2M, 25M and 105M cells, and roughly
+  # 0.5, 1.7 and 7.1 minutes per routing pass. Fifteen basins is well under an
+  # hour, so R2 to R5 need no special handling.
+  r1_extent_construction: multiple_routed_windows
+  r1_window_source: basin # each rung adds whole basin windows
+
 experiments:
   # ---- Phase 3, synthetic -------------------------------------------------
   - id: s1
