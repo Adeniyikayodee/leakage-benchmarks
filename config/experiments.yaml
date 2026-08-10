@@ -79,6 +79,29 @@ protocol:
   s1_seeds_gate: 20
   s1_seeds_sweep: 5
 
+  # ---- real-data pipeline, declared at Phase 4 before any basin is routed --
+  #
+  # config/basins.yaml fixes the contributing-area threshold per basin by
+  # matching a drainage density rather than applying one cell count to windows
+  # of different sizes. That reference density has to be declared somewhere,
+  # and this is it.
+  #
+  # 1.0 km per km2 is a mid-range value for fluvial basins. It is not measured
+  # from the selected basins, because that would be circular, and it is not a
+  # hydrological claim. The channel network enters the analysis only as a
+  # covariate (distance to channel) and through HAND's reference surface, so
+  # the sensitivity arm below is what actually protects the result: every
+  # reported real-data quantity is recomputed at half and double this value,
+  # and the spread is reported.
+  reference_drainage_density_km_per_km2: 1.0
+  drainage_density_sensitivity: [0.5, 1.0, 2.0]
+
+  # Maximum depression area fraction after conditioning. Above this the window
+  # is flagged in the output rather than silently routed, because it is the
+  # signature that HAND has collapsed across a flat, which is the failure the
+  # synthetic generator hit at Phase 2.
+  max_depression_fraction: 0.20
+
 experiments:
   # ---- Phase 3, synthetic -------------------------------------------------
   - id: s1
