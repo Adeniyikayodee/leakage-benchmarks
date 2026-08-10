@@ -37,3 +37,7 @@ arxiv_submission.tar.gz
 #   paper/figures/      build products, committed for the same reason
 #   paper/generated/    generated macros, committed so the repo is
 #                       self-contained
+
+# In-progress experiment tables. The finished table is moved into place
+# atomically when the run completes.
+outputs/tables/.partial/

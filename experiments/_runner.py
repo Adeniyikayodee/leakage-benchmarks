@@ -95,8 +95,15 @@ def full_score(spec: SynthSpec, protocol: pc.Protocol, seed_index: int,
 class Table:
     """Accumulates rows and writes one CSV, with a provenance header comment."""
 
+    # In-progress flushes go here, and the finished table is moved into place
+    # atomically at the end. Crash safety without ever leaving a half-written
+    # results table where a reader, or a git add -A, could pick it up as the
+    # real thing.
+    PARTIAL = TABLES / ".partial"
+
     def __init__(self, name: str, note: str = "") -> None:
         self.path = TABLES / name
+        self.partial = self.PARTIAL / name
         self.note = note
         self.rows: list[dict] = []
         self.started = time.time()
@@ -111,25 +118,31 @@ class Table:
         row unwritten.
         """
         self.rows.append(row)
-        self.write()
+        self._emit(self.partial)
 
     def write(self) -> Path:
+        """Finish the table: emit it at its real path and drop the partial."""
+        path = self._emit(self.path)
+        self.partial.unlink(missing_ok=True)
+        return path
+
+    def _emit(self, path: Path) -> Path:
         if not self.rows:
-            raise RuntimeError(f"{self.path.name}: no rows to write")
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+            raise RuntimeError(f"{path.name}: no rows to write")
+        path.parent.mkdir(parents=True, exist_ok=True)
         fields = list(self.rows[0])
         for r in self.rows:
             for k in r:
                 if k not in fields:
                     fields.append(k)
-        with self.path.open("w", newline="", encoding="utf-8") as fh:
+        with path.open("w", newline="", encoding="utf-8") as fh:
             if self.note:
                 fh.write(f"# {self.note}\n")
             writer = csv.DictWriter(fh, fieldnames=fields, extrasaction="raise")
             writer.writeheader()
             for r in self.rows:
                 writer.writerow({k: r.get(k, "") for k in fields})
-        return self.path
+        return path
 
 
 def progress(done: int, total: int, started: float, label: str = "") -> None:

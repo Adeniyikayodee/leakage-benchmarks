@@ -1,3 +1,0 @@
-# S2 extent sweep at a fixed 30 m cell and a fixed cell budget. The leaking group is excluded; S1 is its experiment. cells_per_block records where the sample becomes too sparse for blocking to mean anything.
-extent_km2,feature_set,n_features,roc_auc_mean,roc_auc_sd,pr_auc_mean,brier_mean,n_seeds,prevalence,n_cells,cell_size_m,n_windows,elevation_sd,n_blocks,cells_per_block,block_size_km,buffer_m,estimator,folds_checked
-100.0,elevation_only,1,0.767962,0.099132,0.577219,0.106738,5,0.18,8000,30.0,1,578.607,319,25.078,1.8,1800.0,random_forest,5
