@@ -1,0 +1,17 @@
+# S3. The redundancy measurement repeated under every declared blocking arm, including none. Tests whether blocking moves R at all.
+delta_one,delta_closure,R,sd_seed,n_seeds,delta_c_floor,intervention_side,below_noise_floor,n_closure,n_identified,reason,phi,k,sigma,blocking,block_size_km,buffer_m,auc_mean,n_blocks,folds_checked,n_cells,cells_per_block,prevalence,estimator
+0.115794,0.115794,0.0,0.008335,5,0.05,feature,False,1,1,,0.0,4,0.1,False,0.9,0.0,0.958811,8000,0,8000,1.0,0.18,random_forest
+0.103742,0.103742,0.0,0.0653,5,0.05,feature,False,1,1,,0.0,4,0.1,True,0.9,1800.0,0.812465,1193,5,8000,6.706,0.18,random_forest
+0.132122,0.132122,0.0,0.009499,5,0.05,feature,False,1,1,,0.0,4,0.1,True,1.8,1800.0,0.936812,319,5,8000,25.078,0.18,random_forest
+0.125388,0.125388,0.0,0.011345,5,0.05,feature,False,1,1,,0.0,4,0.1,True,3.6,1800.0,0.946903,81,5,8000,98.765,0.18,random_forest
+0.128908,0.128908,0.0,0.011265,5,0.05,feature,False,1,1,,0.0,4,0.1,True,7.2,1800.0,0.948261,25,5,8000,320.0,0.18,random_forest
+0.006853,0.19923,0.965601,0.039351,5,0.05,feature,True,4,1,,0.7,4,0.1,False,0.9,0.0,0.903186,8000,0,8000,1.0,0.18,random_forest
+0.004358,0.208365,0.979084,0.028535,5,0.05,feature,True,4,1,,0.7,4,0.1,True,0.9,1800.0,0.809518,1193,5,8000,6.706,0.18,random_forest
+0.005947,0.200198,0.970296,0.038692,5,0.05,feature,True,4,1,,0.7,4,0.1,True,1.8,1800.0,0.87978,319,5,8000,25.078,0.18,random_forest
+0.006673,0.214134,0.968837,0.040427,5,0.05,feature,True,4,1,,0.7,4,0.1,True,3.6,1800.0,0.885862,81,5,8000,98.765,0.18,random_forest
+0.006277,0.216048,0.970946,0.041797,5,0.05,feature,True,4,1,,0.7,4,0.1,True,7.2,1800.0,0.887209,25,5,8000,320.0,0.18,random_forest
+-0.000458,0.117246,1.003906,0.026655,5,0.05,feature,True,4,1,,1.0,4,0.1,False,0.9,0.0,0.821202,8000,0,8000,1.0,0.18,random_forest
+-0.004821,0.111284,1.043322,0.044069,5,0.05,feature,True,4,1,,1.0,4,0.1,True,0.9,1800.0,0.712437,1193,5,8000,6.706,0.18,random_forest
+-0.00024,0.117866,1.00204,0.036053,5,0.05,feature,True,4,1,,1.0,4,0.1,True,1.8,1800.0,0.797448,319,5,8000,25.078,0.18,random_forest
+0.000765,0.123458,0.993803,0.040739,5,0.05,feature,True,4,1,,1.0,4,0.1,True,3.6,1800.0,0.795186,81,5,8000,98.765,0.18,random_forest
+0.00072,0.124734,0.994225,0.036013,5,0.05,feature,True,4,1,,1.0,4,0.1,True,7.2,1800.0,0.795896,25,5,8000,320.0,0.18,random_forest
