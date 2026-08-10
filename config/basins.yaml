@@ -1,0 +1,201 @@
+# config/basins.yaml
+#
+# BASIN SELECTION RULE. FROZEN.
+#
+# This file contains the rule and NO resolved basin list. It is committed
+# before the list is resolved, in its own commit, so that the rule provably
+# predates the basins it selects. PLAN.md Phase 4 requires the two commits in
+# that order, and the reason is the paper's own subject: a paper about
+# methodological rigour cannot choose its study areas after seeing which ones
+# give the desired answer.
+#
+# The resolved list is appended by scripts/resolve_basins.py in a SECOND
+# commit, under `resolved:`, together with every candidate's stratification
+# values and the reason any candidate was excluded. Nothing about this rule may
+# change in that commit. If the rule turns out to be unexecutable as written,
+# it is amended in its own commit with a stated reason in RESULTS.md, and the
+# paper discloses that the rule was amended.
+
+schema_version: 1
+frozen: true
+rule_committed_before_resolution: true
+
+# ---------------------------------------------------------------------------
+# Source datasets. Versions and endpoints are pinned so the rule is executable
+# by someone else, and all are public and unauthenticated.
+# ---------------------------------------------------------------------------
+sources:
+  basins:
+    name: HydroBASINS v1c, Pfafstetter level 6, standard (no lakes)
+    endpoint: https://data.hydrosheds.org/file/hydrobasins/standard/
+    regions: [af, ar, as, au, eu, gr, na, sa, si]
+    id_field: HYBAS_ID
+    area_field: SUB_AREA # km2
+
+  elevation:
+    name: Copernicus DEM GLO-30, COG
+    endpoint: https://copernicus-dem-30m.s3.amazonaws.com/
+    resolution_m: 30
+
+  landcover:
+    name: ESA WorldCover v200 (2021)
+    endpoint: https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/
+
+  water:
+    name: JRC Global Surface Water v1.4, occurrence, 1984-2021
+    endpoint: https://storage.googleapis.com/global-surface-water/downloads2021/
+
+  climate:
+    name: Koppen-Geiger present-day 1991-2020, 1 km, Beck et al.
+    note: |
+      Cited at resolution time from the publisher record. The class code is
+      taken at the basin centroid and, if the centroid class covers less than
+      half the basin area, at the areal mode instead. Which of the two was used
+      is recorded per basin.
+
+# ---------------------------------------------------------------------------
+# Candidate pool
+# ---------------------------------------------------------------------------
+candidates:
+  area_km2: {min: 2000, max: 100000}
+  # Below the minimum a basin cannot host the wider rungs of the extent ladder.
+  # Above it, one basin stops being one flood regime.
+
+  exclude:
+    - crosses_antimeridian: true
+    - dem_missing_fraction_above: 0.02
+    - gsw_missing_fraction_above: 0.02
+    - mean_elevation_below_m: -50 # below-datum polders are a different problem
+    - ice_or_snow_fraction_above: 0.25 # WorldCover class 70; a different mechanism
+
+# ---------------------------------------------------------------------------
+# Stratification. PLAN.md Phase 4 names five variables. Each is defined here
+# by how it is computed, not by reference to an attribute table, so that the
+# rule does not depend on a field name in somebody else's schema.
+# ---------------------------------------------------------------------------
+stratify:
+  - variable: longitudinal_fall_m_per_km
+    computed: |
+      Elevation drop along the main stem within the window, divided by its
+      length. The main stem is the flow path with the largest contributing area
+      reaching the basin outlet, traced on the conditioned Copernicus DEM
+      resampled to 90 m for selection only.
+    bins: [0.0, 0.2, 1.0, 1000.0]
+    labels: [flat, moderate, steep]
+
+  - variable: total_relief_m
+    computed: 99th minus 1st percentile of elevation within the window.
+    bins: [0.0, 100.0, 500.0, 10000.0]
+    labels: [low, medium, high]
+
+  - variable: koppen_group
+    computed: First letter of the Koppen-Geiger class, per `sources.climate`.
+    bins: null
+    labels: [A, B, C, D, E]
+
+  - variable: flood_mechanism
+    computed: |
+      A coarse proxy, and labelled as one in the paper. Assigned by the first
+      matching clause, in order:
+        coastal   - any basin cell within 25 km of the coastline and below 10 m
+        snowmelt  - Koppen group D or E, or mean elevation above 1500 m
+        monsoonal - Koppen group A, or B with a wet-season concentration index
+                    above 0.6 from the same climate source
+        pluvial   - everything else
+      This is a stratification aid, not a hydrological claim. No result is
+      conditioned on it.
+    bins: null
+    labels: [coastal, snowmelt, monsoonal, pluvial]
+
+  - variable: continent
+    computed: HydroBASINS region code of the containing file.
+    bins: null
+    labels: [af, ar, as, au, eu, gr, na, sa, si]
+
+# ---------------------------------------------------------------------------
+# Allocation
+# ---------------------------------------------------------------------------
+selection:
+  n_target: 12
+  n_max: 15 # only the published-study requirement may push above the target
+
+  # Maximise coverage of the stratification space rather than fill a full
+  # factorial, which 3 x 3 x 5 x 4 x 9 cells makes impossible at this N.
+  procedure: |
+    1. Build the candidate pool and drop every exclusion.
+    2. Force-include the published-study basins below.
+    3. Greedily add the candidate that increases the number of distinct
+       occupied levels, summed across the five stratification variables, by
+       the most. Break ties on the larger minimum distance to an already
+       selected basin centroid, then on the lower HYBAS_ID.
+    4. Stop at n_target, or at n_max if the forced inclusions require it.
+    5. Require at least three continents and at least three Koppen groups in
+       the final set. If the greedy pass does not deliver both, restart it
+       constrained to do so and record that it was restarted.
+
+  tiebreak_seed_namespace: basins.tiebreak # config/seeds.yaml
+
+# ---------------------------------------------------------------------------
+# Published high-AUC study areas
+#
+# PLAN.md requires at least three basins that are the subject of published
+# flood-susceptibility models reporting high AUC. Naming them here from memory
+# would be exactly the error this paper is about, so the QUERY is frozen and
+# the papers are identified by running it, with the result recorded in the
+# resolution commit.
+# ---------------------------------------------------------------------------
+published_studies:
+  n_required: 3
+  query: >-
+    ("flood susceptibility" OR "flood hazard mapping")
+    AND ("random forest" OR "machine learning" OR "GIS-based")
+    AND (AUC OR "area under the curve")
+  source: Scopus, title-abstract-keyword, any year
+  inclusion:
+    - reports a numeric AUC of 0.95 or above
+    - the study area is a named basin or sub-basin that can be matched to a
+      HydroBASINS level 6 unit
+    - the study area falls inside the candidate pool's area bounds
+  ranking: citation count, descending, at the date the query is run
+  record: |
+    Query date, the full ranked candidate list, the three taken, and the
+    HYBAS_ID each was matched to. If fewer than three matches survive, the
+    shortfall is reported rather than filled by relaxing the AUC threshold.
+
+# ---------------------------------------------------------------------------
+# Per-basin analysis window
+# ---------------------------------------------------------------------------
+window:
+  buffer_km: 6
+  # Flow routing truncated at a basin boundary produces edge artefacts,
+  # because a drainage network does not stop at a polygon. The window is the
+  # basin dilated by the buffer; routing runs on the dilated window and every
+  # statistic is masked back to the basin afterwards.
+
+  crs: |
+    Dynamic UTM, zone from the basin centroid longitude and hemisphere from its
+    latitude. A basin spanning more than two zones is still projected in its
+    centroid zone, and the maximum linear distortion across the window is
+    computed and recorded. No basin is silently reprojected into a zone that
+    does not contain it.
+
+  resolution_m: 30
+  channel_initiation_cells: null # resolved per basin from the declared rule below
+  channel_initiation_rule: |
+    The contributing-area threshold is set per basin so that the resulting
+    drainage density matches the reference density declared in
+    config/experiments.yaml, rather than being a fixed cell count applied to
+    windows of different sizes. The resolved value is recorded per basin.
+
+# ---------------------------------------------------------------------------
+# What resolution must record, so the selection is auditable without re-running
+# ---------------------------------------------------------------------------
+resolution_record:
+  per_candidate: [hybas_id, region, area_km2, longitudinal_fall_m_per_km,
+                  total_relief_m, koppen_class, koppen_group, flood_mechanism,
+                  centroid_lon, centroid_lat, excluded, exclusion_reason,
+                  selected, selection_step, forced_by_published_study]
+  output: outputs/tables/basin_selection.csv
+
+# The resolved list is appended below, in a separate commit, and nowhere else.
+resolved: null
