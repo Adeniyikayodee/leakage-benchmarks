@@ -150,7 +150,20 @@ published_studies:
     ("flood susceptibility" OR "flood hazard mapping")
     AND ("random forest" OR "machine learning" OR "GIS-based")
     AND (AUC OR "area under the curve")
-  source: Scopus, title-abstract-keyword, any year
+  # AMENDED 2026-08-10, before any basin was resolved, on the human's ruling.
+  # The frozen source was Scopus, title-abstract-keyword. api.elsevier.com
+  # returns 401: it requires an institutional subscription and an API key that
+  # is not available here, so the rule was not executable as written. OpenAlex
+  # is free and keyless, indexes 6,981 works matching the query terms, and
+  # carries the citation counts the declared ranking needs.
+  #
+  # The query, the inclusion criteria and the ranking are unchanged. Only the
+  # index changed. OpenAlex citation counts differ from Scopus, so the three
+  # papers taken may not be the three Scopus would have given; that is a
+  # consequence of the amendment and the paper discloses it.
+  source: OpenAlex, title and abstract search, any year
+  source_amended_from: Scopus, title-abstract-keyword, any year
+  endpoint: https://api.openalex.org/works
   inclusion:
     - reports a numeric AUC of 0.95 or above
     - the study area is a named basin or sub-basin that can be matched to a
