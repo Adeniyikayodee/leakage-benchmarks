@@ -38,6 +38,7 @@ namespaces:
   - model.xgboost
   - model.logistic_regression
   - model.mlp
+  - basins.tiebreak # deterministic tie-break in the basin selection
   - permutation.delta_c # paired permutation test for Delta_C
   - bootstrap.ci
 
