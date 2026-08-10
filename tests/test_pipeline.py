@@ -217,3 +217,39 @@ def test_a_real_window_routes_and_drains():
               basin_mask=bw.basin_mask)
     assert r.depression_fraction < 0.20
     assert r.realised_density_km_per_km2 == pytest.approx(1.0, rel=0.1)
+
+
+# -- stratification helpers -----------------------------------------------
+
+def test_wet_season_concentration_spans_uniform_to_fully_seasonal():
+    """The declared threshold of 0.6 only means something on this scale."""
+    import sys
+    sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent.parent / "scripts"))
+    from stratify_candidates import wet_season_concentration
+
+    uniform = np.full(12, 100.0)
+    assert wet_season_concentration(uniform) == pytest.approx(0.5)
+
+    seasonal = np.array([0.0] * 6 + [100.0] * 6)
+    assert wet_season_concentration(seasonal) == pytest.approx(1.0)
+
+    # The window is CONSECUTIVE and wraps the year end, so a December-to-May
+    # wet season must score the same as a June-to-November one.
+    wraps = np.array([100.0] * 3 + [0.0] * 6 + [100.0] * 3)
+    assert wet_season_concentration(wraps) == pytest.approx(1.0)
+
+    assert np.isnan(wet_season_concentration(np.zeros(12)))
+
+
+def test_koppen_codes_map_to_the_five_groups():
+    import sys
+    sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent.parent / "scripts"))
+    from stratify_candidates import KOPPEN_GROUP
+
+    assert len(KOPPEN_GROUP) == 30
+    assert set(KOPPEN_GROUP.values()) == {"A", "B", "C", "D", "E"}
+    assert KOPPEN_GROUP[3] == "A"    # Aw, tropical savanna
+    assert KOPPEN_GROUP[4] == "B"    # BWh, hot desert
+    assert KOPPEN_GROUP[14] == "C"   # Cfa
+    assert KOPPEN_GROUP[27] == "D"   # Dfc
+    assert KOPPEN_GROUP[30] == "E"   # EF

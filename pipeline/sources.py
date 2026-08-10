@@ -123,15 +123,20 @@ def read_window(urls: list[str], window, *, resampling: str = "bilinear",
 
     method = getattr(Resampling, resampling)
     read_any = False
+    missing: list[str] = []
     with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
                       CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
                       GDAL_HTTP_MAX_RETRY="3", GDAL_HTTP_RETRY_DELAY="2"):
         for url in urls:
             try:
                 src = rasterio.open(f"/vsicurl/{url}")
-            except Exception as exc:  # a tile may legitimately not exist over ocean
-                if fill is None:
-                    raise SourceUnavailable(f"cannot open {url}: {exc}") from exc
+            except Exception:
+                # Tiles are not published where there is no land, so a window
+                # over a coast legitimately asks for tiles that do not exist.
+                # That is a gap in coverage, which the caller measures and the
+                # selection rule excludes on, not a failure. Only a window with
+                # no readable tile at all is an error.
+                missing.append(url)
                 continue
             with src:
                 patch = np.full((rows, cols), np.nan, dtype="float32")
@@ -148,7 +153,8 @@ def read_window(urls: list[str], window, *, resampling: str = "bilinear",
                 np.copyto(out, patch, where=np.isfinite(patch))
 
     if not read_any:
-        raise SourceUnavailable(f"none of {len(urls)} tile(s) could be read")
+        raise SourceUnavailable(
+            f"none of {len(urls)} tile(s) could be read; missing {len(missing)}")
     if fill is not None:
         out = np.where(np.isfinite(out), out, fill)
     return Raster(data=out, transform=dst_transform, crs=dst_crs, nodata=np.nan)
