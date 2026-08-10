@@ -102,7 +102,16 @@ class Table:
         self.started = time.time()
 
     def add(self, **row) -> None:
+        """Append a row and flush the whole table to disk.
+
+        Writing only at the end means a run that dies at hour nine has produced
+        nothing at all. Rewriting the file each time costs microseconds against
+        configurations that take minutes, so there is no reason to hold results
+        in memory. Learned the hard way: the S1 sweep spent ten hours with every
+        row unwritten.
+        """
         self.rows.append(row)
+        self.write()
 
     def write(self) -> Path:
         if not self.rows:
