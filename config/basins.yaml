@@ -211,4 +211,139 @@ resolution_record:
   output: outputs/tables/basin_selection.csv
 
 # The resolved list is appended below, in a separate commit, and nowhere else.
-resolved: null
+
+# -------------------------------------------------------------------------
+# RESOLVED LIST. Appended by scripts/resolve_basins.py.
+#
+# Nothing above this line was altered when this was written. The rule
+# was committed before the list, in an earlier commit, and the
+# repository history is the evidence.
+# -------------------------------------------------------------------------
+resolved:
+  resolved_at: 2026-08-11T05:50:51+00:00
+  n_selected: 12
+  constrained_restart: false
+  n_published_study_matches: 3
+  record: outputs/tables/basin_selection.csv
+  studies: outputs/tables/published_studies.csv
+  basins:
+    - hybas_id: 2060542740
+      continent: eu
+      area_km2: 5537.1
+      centroid: [26.66792, 45.38221]
+      fall: steep
+      relief: high
+      koppen_group: D
+      flood_mechanism: snowmelt
+      selection_step: 1
+      forced_by_published_study: true
+    - hybas_id: 4060016210
+      continent: as
+      area_km2: 13213.6
+      centroid: [108.57242, 13.46396]
+      fall: steep
+      relief: high
+      koppen_group: A
+      flood_mechanism: coastal
+      selection_step: 2
+      forced_by_published_study: true
+    - hybas_id: 4060956230
+      continent: as
+      area_km2: 29108.4
+      centroid: [89.07082, 26.32671]
+      fall: steep
+      relief: high
+      koppen_group: C
+      flood_mechanism: pluvial
+      selection_step: 3
+      forced_by_published_study: true
+    - hybas_id: 7060256540
+      continent: na
+      area_km2: 8085.5
+      centroid: [-110.82393, 50.9865]
+      fall: moderate
+      relief: medium
+      koppen_group: B
+      flood_mechanism: monsoonal
+      selection_step: 4
+      forced_by_published_study: false
+    - hybas_id: 3060010670
+      continent: si
+      area_km2: 4163.9
+      centroid: [157.84519, 70.5768]
+      fall: flat
+      relief: low
+      koppen_group: E
+      flood_mechanism: coastal
+      selection_step: 5
+      forced_by_published_study: false
+    - hybas_id: 6060037950
+      continent: sa
+      area_km2: 3918.9
+      centroid: [-71.8035, -54.1536]
+      fall: steep
+      relief: high
+      koppen_group: E
+      flood_mechanism: coastal
+      selection_step: 6
+      forced_by_published_study: false
+    - hybas_id: 5060086750
+      continent: au
+      area_km2: 13076.3
+      centroid: [177.73366, -38.22536]
+      fall: steep
+      relief: high
+      koppen_group: C
+      flood_mechanism: coastal
+      selection_step: 7
+      forced_by_published_study: false
+    - hybas_id: 1060014930
+      continent: af
+      area_km2: 15664.1
+      centroid: [20.16783, -33.93837]
+      fall: steep
+      relief: high
+      koppen_group: B
+      flood_mechanism: coastal
+      selection_step: 8
+      forced_by_published_study: false
+    - hybas_id: 9060009890
+      continent: gr
+      area_km2: 13764.6
+      centroid: [-51.44752, 68.09786]
+      fall: steep
+      relief: high
+      koppen_group: E
+      flood_mechanism: coastal
+      selection_step: 9
+      forced_by_published_study: false
+    - hybas_id: 8060020220
+      continent: ar
+      area_km2: 4230.4
+      centroid: [-166.3891, 60.09703]
+      fall: steep
+      relief: medium
+      koppen_group: E
+      flood_mechanism: coastal
+      selection_step: 10
+      forced_by_published_study: false
+    - hybas_id: 6060005540
+      continent: sa
+      area_km2: 3270.8
+      centroid: [-53.33016, 5.30666]
+      fall: steep
+      relief: medium
+      koppen_group: A
+      flood_mechanism: coastal
+      selection_step: 11
+      forced_by_published_study: false
+    - hybas_id: 3060021930
+      continent: si
+      area_km2: 10616.8
+      centroid: [102.48918, 78.62685]
+      fall: steep
+      relief: high
+      koppen_group: E
+      flood_mechanism: coastal
+      selection_step: 12
+      forced_by_published_study: false

@@ -117,12 +117,25 @@ STUDY_AREA = re.compile(
     r"\s+(?:[Bb]asin|[Ww]atershed|[Cc]atchment|[Rr]iver|[Vv]alley|[Dd]elta|[Pp]lain))")
 
 
-def extract_study_area(title: str) -> str:
-    match = STUDY_AREA.search(title or "")
-    if match:
-        return match.group(1).strip()
-    tail = re.split(r",\s*", title or "")
-    return tail[-1].strip() if len(tail) > 1 else ""
+def extract_study_area(title: str, abstract: str = "") -> str:
+    """A study area, or nothing. Never a country.
+
+    The first version fell back to the last comma-separated fragment of the
+    title when the pattern did not match. For a title ending "..., India" that
+    yields "India", the geocoder returns the centroid of India, and whichever
+    unit contains that point gets forced into the study for a reason that does
+    not exist. Two of three matches came out that way.
+
+    So there is no fallback. The pattern requires a hydrological noun, and a
+    title without one yields nothing. The abstract is tried second, under the
+    same pattern, because most titles name no basin at all and the abstract
+    usually does.
+    """
+    for text in (title or "", abstract or ""):
+        match = STUDY_AREA.search(text)
+        if match:
+            return match.group(1).strip()
+    return ""
 
 
 def geocode(place: str) -> dict:
@@ -132,7 +145,7 @@ def geocode(place: str) -> dict:
     if not place:
         return {}
     url = ("https://nominatim.openstreetmap.org/search?format=json&limit=1"
-           f"&q={quote(place)}")
+           f"&addressdetails=1&q={quote(place)}")
     out = subprocess.run(
         ["curl", "-s", "--max-time", "40", "-H",
          "User-Agent: leakage-benchmarks/0.1 (research; basin selection)", url],
@@ -144,19 +157,55 @@ def geocode(place: str) -> dict:
         return {}
     if not hits:
         return {}
-    return {"lat": float(hits[0]["lat"]), "lon": float(hits[0]["lon"]),
-            "display_name": hits[0].get("display_name", "")}
+    hit = hits[0]
+    return {"lat": float(hit["lat"]), "lon": float(hit["lon"]),
+            "display_name": hit.get("display_name", ""),
+            "addresstype": hit.get("addresstype", "") or hit.get("type", "")}
 
 
-def match_confidence(extracted: str, display_name: str) -> str:
+# Words that carry no identifying information. Comparing on these is how "Kan
+# watershed" matched a dam in Kansas: the only word the two strings shared was
+# "watershed". The comparison has to run on the distinctive part of a name.
+GENERIC = {"river", "basin", "watershed", "catchment", "valley", "delta",
+           "plain", "creek", "stream", "lake", "bay", "dam", "reservoir",
+           "sub", "upper", "lower", "north", "south", "east", "west",
+           "county", "township", "district", "region", "province", "state",
+           "city", "town", "village", "municipality", "de", "del", "la", "el"}
+
+
+def _distinctive(text: str) -> set[str]:
+    """Identifying tokens: accents folded, generic nouns removed.
+
+    Folding accents matters as much as dropping generics. "Buzau river" against
+    "Buzau, Romania" is a correct match that an ASCII-only word pattern rejects,
+    because the source strings carry a breve. Both failures were live.
+    """
+    import unicodedata
+
+    folded = unicodedata.normalize("NFKD", text)
+    folded = "".join(c for c in folded if not unicodedata.combining(c))
+    return {w for w in re.findall(r"[A-Za-z]{2,}", folded.lower())
+            if w not in GENERIC}
+
+
+# A geocoded result at any of these scales is not a study area, whatever the
+# string that produced it. A country centroid falls inside some hydrological
+# unit, and that unit has nothing to do with the paper.
+ADMINISTRATIVE = {"country", "state", "region", "province", "county",
+                  "administrative", "continent", "territory"}
+
+
+def match_confidence(extracted: str, display_name: str,
+                     addresstype: str = "") -> str:
     """Shared-token check. A geocoder returns something for almost any string,
     so agreement between what was asked and what came back is the only cheap
     signal that the answer means anything."""
     if not extracted or not display_name:
         return "unmatched"
-    asked = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", extracted)}
-    got = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", display_name)}
-    return "clean" if asked & got else "flagged"
+    if (addresstype or "").lower() in ADMINISTRATIVE:
+        return "administrative"
+    asked, got = _distinctive(extracted), _distinctive(display_name)
+    return "clean" if asked and (asked & got) else "flagged"
 
 
 # --------------------------------------------------------------------------
@@ -202,6 +251,15 @@ def apply_exclusions(rows: list[dict], rule: dict) -> list[dict]:
                 reasons.append("no_main_stem")
         row["excluded"] = bool(reasons)
         row["exclusion_reason"] = "; ".join(reasons)
+        # A candidate whose variables cannot be computed cannot be allocated,
+        # but that is not one of the five exclusions the rule declares. It is
+        # recorded as its own category rather than folded in with them, so the
+        # count of rule-driven exclusions is not quietly inflated by
+        # implementation failures.
+        row["exclusion_category"] = ("" if not reasons else
+                                     "undeclared_stratification_failure"
+                                     if reasons[0].startswith("stratification_failed")
+                                     else "declared")
     return rows
 
 
@@ -295,6 +353,75 @@ def greedy(pool: list[dict], forced: list[dict], n_target: int, n_max: int,
     return selected, True
 
 
+def load_units():
+    """Every level 6 unit, for the point-in-polygon match."""
+    import geopandas as gpd
+    import pandas as pd
+
+    frames = [gpd.read_file(p) for p in sorted(glob.glob(str(RAW / "hybas_*_lev06_v1c.zip")))]
+    return gpd.GeoDataFrame(pd.concat(frames, ignore_index=True), crs=frames[0].crs)
+
+
+def containing_unit(units, lon: float, lat: float):
+    from shapely.geometry import Point
+
+    hits = units[units.contains(Point(float(lon), float(lat)))]
+    return None if hits.empty else int(hits.iloc[0]["HYBAS_ID"])
+
+
+def write_selection(rows: list[dict], rule: dict) -> None:
+    fields = rule["resolution_record"]["per_candidate"] + ["exclusion_category"]
+    SELECTION.parent.mkdir(parents=True, exist_ok=True)
+    with SELECTION.open("w", newline="", encoding="utf-8") as fh:
+        fh.write("# Every candidate the frozen rule in config/basins.yaml considered,\n"
+                 "# with its stratification values, whether it was excluded and why,\n"
+                 "# and whether it was selected. Exclusions carrying the category\n"
+                 "# `undeclared_stratification_failure` were dropped because their\n"
+                 "# variables could not be computed, which is not one of the five\n"
+                 "# exclusions the rule declares.\n")
+        writer = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        for row in sorted(rows, key=lambda r: int(r["hybas_id"])):
+            writer.writerow({f: row.get(f, "") for f in fields})
+
+
+def append_resolved(rule: dict, selected: list[dict], matched: list[dict],
+                    restarted: bool) -> None:
+    """Append the resolved list to the frozen file. Nothing above it changes."""
+    import datetime as dt
+
+    lines = ["", "# " + "-" * 73,
+             "# RESOLVED LIST. Appended by scripts/resolve_basins.py.",
+             "#",
+             "# Nothing above this line was altered when this was written. The rule",
+             "# was committed before the list, in an earlier commit, and the",
+             "# repository history is the evidence.",
+             "# " + "-" * 73,
+             f"resolved:",
+             f"  resolved_at: {dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')}",
+             f"  n_selected: {len(selected)}",
+             f"  constrained_restart: {str(restarted).lower()}",
+             f"  n_published_study_matches: {len(matched)}",
+             f"  record: outputs/tables/basin_selection.csv",
+             f"  studies: outputs/tables/published_studies.csv",
+             "  basins:"]
+    for row in selected:
+        lines.append(f"    - hybas_id: {row['hybas_id']}")
+        lines.append(f"      continent: {row['continent']}")
+        lines.append(f"      area_km2: {float(row['area_km2']):.1f}")
+        lines.append(f"      centroid: [{row['centroid_lon']}, {row['centroid_lat']}]")
+        lines.append(f"      fall: {row['level_fall']}")
+        lines.append(f"      relief: {row['level_relief']}")
+        lines.append(f"      koppen_group: {row['level_koppen']}")
+        lines.append(f"      flood_mechanism: {row['level_mechanism']}")
+        lines.append(f"      selection_step: {row['selection_step']}")
+        lines.append(f"      forced_by_published_study: "
+                     f"{str(bool(row.get('forced_by_published_study'))).lower()}")
+    path = REPO_ROOT / "config" / "basins.yaml"
+    text = path.read_text().replace("\nresolved: null\n", "\n")
+    path.write_text(text + "\n".join(lines) + "\n")
+
+
 # --------------------------------------------------------------------------
 
 def main(argv=None) -> int:
@@ -338,7 +465,9 @@ def main(argv=None) -> int:
                            "year": work.get("publication_year"),
                            "cited_by": work.get("cited_by_count", 0),
                            "auc_reported": round(auc, 4),
-                           "study_area": extract_study_area(work.get("title") or "")})
+                           "study_area": extract_study_area(
+                               work.get("title") or "",
+                               rebuild_abstract(work.get("abstract_inverted_index")))})
         ranked.sort(key=lambda r: -r["cited_by"])
         print(f"  {len(ranked):,} report AUC at or above 0.95")
         print("  (geocoding and basin matching run only with --write)")
@@ -359,8 +488,73 @@ def main(argv=None) -> int:
                   f"KG {r['level_koppen']}  {r['level_mechanism']}")
         return 0
 
-    sys.exit("resolve_basins: --write is not enabled until the stratification "
-             "is complete and the literature matches are confirmed.")
+    # ---- match the published studies to hydrological units ----------------
+    print("\n  geocoding study areas and matching to units")
+    units = load_units()
+    surviving = {int(r["hybas_id"]): r for r in pool}
+    matched, attempts = [], []
+    for paper in ranked:
+        if len(matched) >= int(studies["n_required"]):
+            break
+        place = paper["study_area"]
+        hit = geocode(place)
+        record = dict(paper)
+        record.update(geocoded_name=hit.get("display_name", ""),
+                      lat=hit.get("lat", ""), lon=hit.get("lon", ""),
+                      confidence=match_confidence(place, hit.get("display_name", ""),
+                                                  hit.get("addresstype", "")),
+                      hybas_id="", in_pool=False, taken=False)
+        if record["confidence"] == "clean":
+            unit = containing_unit(units, hit["lon"], hit["lat"])
+            if unit is not None:
+                record["hybas_id"] = int(unit)
+                record["in_pool"] = int(unit) in surviving
+                if record["in_pool"] and int(unit) not in {m["hybas_id"] for m in matched}:
+                    record["taken"] = True
+                    matched.append(record)
+        attempts.append(record)
+        print(f"    {record['confidence']:<9} {place[:38]:<38} -> "
+              f"{record['hybas_id'] or '-':>12}  pool={record['in_pool']}  "
+              f"cited {paper['cited_by']}")
+
+    STUDIES.parent.mkdir(parents=True, exist_ok=True)
+    with STUDIES.open("w", newline="", encoding="utf-8") as fh:
+        fh.write("# Published high-AUC studies, from the frozen query. Ranked by\n"
+                 "# citation count. `taken` marks the ones forced into the selection.\n"
+                 "# A match is `clean` only where the geocoded place name shares a word\n"
+                 "# with the study area extracted from the title; `flagged` matches are\n"
+                 "# never used automatically.\n")
+        writer = csv.DictWriter(fh, fieldnames=list(attempts[0]))
+        writer.writeheader()
+        writer.writerows(attempts)
+    print(f"  wrote {STUDIES.relative_to(REPO_ROOT)} ({len(attempts)} attempts)")
+
+    if len(matched) < int(studies["n_required"]):
+        print(f"\n  SHORTFALL: {len(matched)} of {studies['n_required']} required "
+              f"published-study basins matched. The rule says to report this "
+              f"rather than relax the AUC threshold, so it is reported and the "
+              f"selection proceeds with the matches that were found.")
+    forced = [surviving[m["hybas_id"]] for m in matched]
+    for f in forced:
+        f["forced_by_published_study"] = True
+
+    # ---- allocate ---------------------------------------------------------
+    selected, restarted = greedy(pool, forced, int(rule["selection"]["n_target"]),
+                                 int(rule["selection"]["n_max"]), 3, 3)
+    for step, row in enumerate(selected, start=1):
+        row["selected"] = True
+        row["selection_step"] = step
+
+    write_selection(rows, rule)
+    append_resolved(rule, selected, matched, restarted)
+    print(f"\nRESOLVED. {len(selected)} basins, coverage {coverage(selected)} levels, "
+          f"restarted={restarted}, forced={len(forced)}")
+    for r in selected:
+        print(f"  {r['hybas_id']} {r['continent']} {float(r['area_km2']):>8,.0f} km2  "
+              f"{r['level_fall']:<8} {r['level_relief']:<7} KG {r['level_koppen']}  "
+              f"{r['level_mechanism']:<10}"
+              f"{'  [published study]' if r.get('forced_by_published_study') else ''}")
+    return 0
 
 
 if __name__ == "__main__":
