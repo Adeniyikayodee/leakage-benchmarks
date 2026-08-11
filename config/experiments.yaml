@@ -284,7 +284,34 @@ experiments:
 r1:
   centre_from: r0.site # the region the worked case is in
   extents_km2_from: config/synth.yaml features.support_collapse.extent_km2
-  cells_per_extent_from: config/synth.yaml features.support_collapse.cells_per_extent
+  # AMENDED 2026-08-11, on the human's ruling, after the first run was stopped.
+  #
+  # The frozen file declares 200,000 cells per rung and DECISIONS.md C6 applies
+  # that to R1. It is arithmetically impossible at the narrow end: a 100 km2
+  # window at 30 m contains 111,111 cells in total, before any label filter.
+  # This is a counting argument and needed no result to discover, which is the
+  # strongest ground an amendment can have.
+  #
+  # Measured directly, the largest balanced draw each narrow rung can supply:
+  #   1e2 km2  3,231 positives, 95,809 negatives  -> 6,462
+  #   1e3 km2  12,020 positives, 1,054,322        -> 24,040
+  #   1e4 km2  35,408 positives, 9,475,524        -> 70,816
+  # The binding constraint is positives: seasonal water is about three per cent
+  # of the landscape, so the narrow rungs exhaust positives long before cells.
+  #
+  # 4,000 rather than the 6,462 ceiling. A budget at the ceiling would have
+  # every seed drawing 93 per cent of the same positives, so the seed spread
+  # would measure almost nothing, and the seed standard deviation is the
+  # quantity this paper's central claim is stated against. At 4,000 the
+  # narrowest rung uses 62 per cent of its positives and independent seeds draw
+  # materially different samples.
+  #
+  # Constant across all five rungs, which is the property that matters: the
+  # alternative was keeping 200,000 and dropping the two narrow rungs, which
+  # would have collapsed the ladder from four orders of magnitude to two and
+  # lost the end where support collapse is strongest.
+  cells_per_extent: 4000
+  cells_per_extent_amended_from: 200000 # config/synth.yaml, via DECISIONS.md C6
 
   # Three sets, because the question is which channel the extent acts on and
   # not whether models get worse. R0 already showed a full model holding at

@@ -48,7 +48,7 @@ TERRAIN = ("slope", "hand", "logacc", "dist_channel", "twi", "curvature")
 
 
 def unit_sample(geom, hybas_id, *, resolution_m, target_density, labels_cfg,
-                n_sample, seed_rng, aeqd_crs):
+                n_sample, seed_rng, aeqd_crs, radii_m):
     """Route one unit and return a sample of cells with their features."""
     from scipy import ndimage
 
@@ -62,13 +62,41 @@ def unit_sample(geom, hybas_id, *, resolution_m, target_density, labels_cfg,
     positive = (finite & (occ >= lo) & (occ < hi)).ravel()
     negative = (finite & (occ < labels_cfg["negative_occurrence_below"])).ravel()
 
+    # Distance from the ladder's centre, needed before the draw rather than
+    # after it. A uniform draw over the unit leaves only whatever happens to
+    # fall inside a narrow radius: the first run scored the 100 km2 rung on 638
+    # cells against a declared budget of 200,000, because 100 km2 is half a per
+    # cent of this unit. Each rung gets its own draw within its own radius.
+    import pyproj
+
+    n_cols_full = bw.dem.shape[1]
+    minx0, _, _, maxy0 = bw.spec.bounds_utm
+    all_idx = np.arange(bw.dem.size)
+    to_geo = pyproj.Transformer.from_crs(bw.spec.epsg, 4326, always_xy=True)
+    to_aeqd = pyproj.Transformer.from_crs(4326, aeqd_crs, always_xy=True)
+
+    def distances(idx):
+        lo_, la_ = to_geo.transform(minx0 + (idx % n_cols_full) * resolution_m,
+                                    maxy0 - (idx // n_cols_full) * resolution_m)
+        ax_, ay_ = to_aeqd.transform(lo_, la_)
+        return np.hypot(ax_, ay_)
+
     pos, neg = np.flatnonzero(positive), np.flatnonzero(negative)
-    half = min(n_sample // 2, pos.size, neg.size)
-    if half < 25:
+    if pos.size < 25 or neg.size < 25:
         return None
-    picked = np.concatenate([seed_rng.choice(pos, half, replace=False),
-                             seed_rng.choice(neg, half, replace=False)])
-    picked.sort()
+    d_pos, d_neg = distances(pos), distances(neg)
+
+    chosen = []
+    for radius in sorted(radii_m):
+        p_in, n_in = pos[d_pos <= radius], neg[d_neg <= radius]
+        half = min(n_sample // 2, p_in.size, n_in.size)
+        if half < 25:
+            continue
+        chosen.append(seed_rng.choice(p_in, half, replace=False))
+        chosen.append(seed_rng.choice(n_in, half, replace=False))
+    if not chosen:
+        return None
+    picked = np.unique(np.concatenate(chosen))
 
     cell = resolution_m
     dy, dx = np.gradient(routed.z_filled, cell)
@@ -147,13 +175,13 @@ def main(quick: bool = False) -> int:
     from provclose.synth import as_float_list
     extents = as_float_list(synth["features"]["support_collapse"]["extent_km2"],
                             where="extent_km2")
-    budget = int(synth["features"]["support_collapse"]["cells_per_extent"])
+    budget = int(cfg["cells_per_extent"])  # amended; see config/experiments.yaml
     centre = cfg_all["r0"]["site"]
     labels_cfg = cfg_all["r0"]["labels"]
     density = float(cfg_all["protocol"]["reference_drainage_density_km_per_km2"])
     n_seeds = 2 if quick else int(cfg["n_seeds"])
     if quick:
-        extents, budget = extents[:2], 4000
+        extents, budget = extents[:2], 1000
 
     with (REPO_ROOT / "outputs/tables/basin_selection.csv").open(newline="") as fh:
         pool_ids = {int(r["hybas_id"]) for r in
@@ -178,11 +206,13 @@ def main(quick: bool = False) -> int:
         if path.is_file():
             samples.append(pickle.loads(path.read_bytes()))
             continue
-        per_unit = max(budget // max(need[extents[-2]], 1), 3000) if len(extents) > 1 else budget
+        # Only the rungs this unit participates in.
+        mine = [1000.0 * float(np.sqrt(e / np.pi)) for e in extents if i < need[e]]
         got = unit_sample(row.geometry, int(row["HYBAS_ID"]), resolution_m=30.0,
                           target_density=density, labels_cfg=labels_cfg,
-                          n_sample=min(per_unit, budget),
-                          seed_rng=seeds.rng("sample.extent", i), aeqd_crs=aeqd)
+                          n_sample=budget,
+                          seed_rng=seeds.rng("sample.extent", i), aeqd_crs=aeqd,
+                          radii_m=mine)
         if got is None:
             got = {"skipped": True, "hybas_id": int(row["HYBAS_ID"])}
         path.write_bytes(pickle.dumps(got))
