@@ -266,3 +266,43 @@ experiments:
     status: not_started
     # Non-systematic, single-coder, no prevalence claim. PLAN.md Phase 6.
     # This caveat is repeated in the CSV header and in the paper.
+
+# ---------------------------------------------------------------------------
+# R1. Declared at Phase 5, before the experiment ran.
+#
+# The extent ladder is built from multiple separately routed windows, per the
+# construction declared above. Measured: the three narrow rungs fall inside the
+# single hydrological unit containing the centre, the fourth needs 10 units and
+# the widest needs 113. One routed window at the widest rung would be 1.1
+# billion cells, which is not a budget question.
+#
+# Nested by construction. Units are ordered by distance from the centre in an
+# azimuthal equidistant projection about it, so every wider rung contains every
+# narrower one and a falling curve cannot be explained by having moved to
+# different ground.
+# ---------------------------------------------------------------------------
+r1:
+  centre_from: r0.site # the region the worked case is in
+  extents_km2_from: config/synth.yaml features.support_collapse.extent_km2
+  cells_per_extent_from: config/synth.yaml features.support_collapse.cells_per_extent
+
+  # Three sets, because the question is which channel the extent acts on and
+  # not whether models get worse. R0 already showed a full model holding at
+  # 0.9967 across a factor of 40 in area, because HAND is local and does not
+  # decay as the domain widens.
+  feature_sets:
+    elevation_only: [elevation]
+    terrain_only: [slope, hand, logacc, dist_channel, twi, curvature]
+    terrain_and_elevation: [elevation, slope, hand, logacc, dist_channel, twi,
+                            curvature]
+
+  # Pre-empts the objection that a falling curve is really a resolution effect.
+  # Run at one mid rung at both resolutions; the curve must not move.
+  resolution_check:
+    extent_km2: 1.0e+4
+    resolutions_m: [30, 90]
+
+  n_seeds: 5
+  # Measured before declaring: one nested evaluation at 200,000 cells takes
+  # 3.7 minutes, and routing 113 units takes about two hours. Five seeds by
+  # five rungs by three feature sets is the budget that fits an overnight run.
