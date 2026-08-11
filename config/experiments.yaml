@@ -142,9 +142,19 @@ protocol:
 #   computed within each label definition rather than across them.
 # ---------------------------------------------------------------------------
 r0:
-  # Katcha, Niger State, Nigeria. A named local government area, public
-  # geography. This is not a field plot coordinate and none is used anywhere.
-  site: [6.15, 9.17]
+  # Katcha, Niger State, Nigeria. A named town, public geography. This is not
+  # a field plot coordinate and none is used anywhere.
+  #
+  # CORRECTED 2026-08-11, before R0 produced any result. The first declared
+  # coordinate was [6.15, 9.17], which I wrote from memory rather than looking
+  # it up, and it sits about 45 km north-west of the town on dry interfluve:
+  # the window it defines contains 33 seasonally wet cells and no permanent
+  # water at all, so no model can be fitted in it. The value below is what a
+  # public gazetteer returns for the named town, which is an external fact
+  # about where the place is and not a choice about which window to study.
+  site: [6.3117470, 8.7617343]
+  site_source: OpenStreetMap Nominatim, addresstype town, queried 2026-08-11
+  site_corrected_from: [6.15, 9.17]
 
   windows:
     # The original analysis was an administrative window of roughly this area.
