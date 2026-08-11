@@ -122,6 +122,58 @@ protocol:
   r1_extent_construction: multiple_routed_windows
   r1_window_source: basin # each rung adds whole basin windows
 
+# ---------------------------------------------------------------------------
+# R0. Declared at Phase 5, before the experiment ran.
+#
+# R0 exists because the observation this paper opens on was recorded in prose
+# with no artefact behind it. Both configurations are re-derived here and the
+# recollection is never printed as a number.
+#
+# The design is two by three, and the two axes are NOT symmetric. That is the
+# point, and it is DECISIONS.md C4 made concrete on a real case.
+#
+#   LABEL SIDE. Excluding permanent water from both classes changes the
+#   evaluation population, so it changes the estimand. The two label
+#   definitions are reported as two separate task metrics, each with its own
+#   prevalence, and their metrics are NEVER differenced.
+#
+#   FEATURE SIDE. Dropping the water-derived land-cover classes leaves the
+#   estimand alone, so delta_1, delta_C and R are defined there, and are
+#   computed within each label definition rather than across them.
+# ---------------------------------------------------------------------------
+r0:
+  # Katcha, Niger State, Nigeria. A named local government area, public
+  # geography. This is not a field plot coordinate and none is used anywhere.
+  site: [6.15, 9.17]
+
+  windows:
+    # The original analysis was an administrative window of roughly this area.
+    # R0 runs at that scale so the opening observation is re-derived at the
+    # extent it was made at, and at the hydrological unit as well, because an
+    # administrative boundary is the wrong shape for routing and the difference
+    # between the two is worth having on the record.
+    ward_scale_km2: 500
+    basin_hybas_id: 1060892990 # the level 6 unit containing the site
+
+  labels:
+    source: JRC Global Surface Water occurrence, 1984-2021
+    positive_occurrence: [25, 75] # seen wet seasonally
+    negative_occurrence_below: 5 # never or rarely wet
+    permanent_occurrence: 75 # the label-side intervention moves this boundary
+    margin_withheld: [5, 25] # training on the margin teaches the threshold
+
+  predictors: [elevation, slope, hand, logacc, dist_channel, twi, curvature,
+               landcover]
+
+  # ESA WorldCover permanent water bodies and herbaceous wetland. Both are
+  # defined from surface-water observation, which is where the labels come
+  # from, so in the provenance graph they descend from the same node the label
+  # does and sit inside each other's closure.
+  leaking_landcover_classes: [80, 90]
+  identified_leak: lc_80 # the one an analyst notices first
+
+  n_cells: 8000
+
 experiments:
   # ---- Phase 3, synthetic -------------------------------------------------
   - id: s1
