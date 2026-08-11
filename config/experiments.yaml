@@ -363,3 +363,51 @@ r2:
   # Reported as a distribution over basins, never as a mean. PLAN.md section 3:
   # the unit of analysis is the basin.
   report: [per_basin_auc, median, iqr, min, max]
+
+# ---------------------------------------------------------------------------
+# R3. Declared at Phase 5, before the experiment ran.
+#
+# This is where the redundancy claim lives or dies on real data. R0 came back
+# with delta_C below the floor at both its windows, so the paper's headline
+# mechanism currently has no real-data evidence. R3 is the only place left for
+# it, and it is declared with that stated rather than discovered later.
+# ---------------------------------------------------------------------------
+r3:
+  basins_from: config/basins.yaml resolved.basins
+
+  # Land cover IS in the matrix here, unlike R2. Each basin is analysed on its
+  # own, so classes that are absent in one basin do not misalign anything, and
+  # the water-derived classes are the leak under test.
+  terrain: [elevation, slope, hand, logacc, dist_channel, twi, curvature]
+  leaking_landcover_classes: [80, 90]
+  identified_leak: lc_80
+
+  # The ladder, in order. Rungs two and three are the redundancy measurement;
+  # the rest is the diagnostic the paper recommends reporting in place of a
+  # single number.
+  ladder:
+    - all
+    - minus_identified_leak
+    - minus_closure
+    - minus_all_landcover
+    - terrain_form_only # no elevation, no land cover
+    - hand_alone
+
+  # Full ladder at the primary block size, and the declared block-size sweep on
+  # the three redundancy rungs only. Sweeping every rung at every size costs
+  # four times as much to answer a question only the redundancy rungs ask.
+  primary_block_size_km: 1.8
+  block_size_sweep_km: [0.9, 1.8, 3.6, 7.2]
+  sweep_rungs: [all, minus_identified_leak, minus_closure]
+
+  cells_per_basin: 4000
+  n_seeds: 5
+
+  # Area of applicability, after Meyer and Pebesma. Used as a tool, not as a
+  # competitor. Reported as the fraction of each basin inside the area of
+  # applicability of a model trained on the other eleven, which is the
+  # quantity that says whether a transfer number means anything.
+  aoa:
+    enabled: true
+    weighting: permutation_importance
+    threshold: outlier_rule_on_training_dissimilarity
