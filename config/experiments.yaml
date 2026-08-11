@@ -411,3 +411,39 @@ r3:
     enabled: true
     weighting: permutation_importance
     threshold: outlier_rule_on_training_dissimilarity
+
+# ---------------------------------------------------------------------------
+# R4 and R5. Declared at Phase 5, before either ran.
+# ---------------------------------------------------------------------------
+r4:
+  # Train on the surface-water labels every other experiment uses, test on
+  # labels from a different sensor and a different processing chain. Kills A4,
+  # that the result is an artefact of noise in one label product, or it does
+  # not.
+  independent_labels:
+    name: Global Flood Database v3, Tellman et al.
+    endpoint: https://storage.googleapis.com/gfd_v3/
+    sensor: MODIS
+    resolution_m: 250
+    band: flooded
+    label_rule: flooded in at least one event overlapping the basin
+
+    # Stated because it qualifies the word independent and a reader would find
+    # it anyway. The product carries a jrc_perm_water band, so its own
+    # processing used the JRC record to mask permanent water. Only the flooded
+    # band is read here and no JRC band is used, but the two products are not
+    # independent end to end. They differ in sensor, in revisit, in period and
+    # in algorithm; they share a permanent-water mask.
+    independence_caveat: shares a permanent-water mask with the training labels
+
+  reuse_cache: r3 # same basins, same cells, same features
+  n_seeds: 5
+
+r5:
+  # The same measurement across model classes on identical splits. Kills A2,
+  # that any of this is a property of random forests.
+  estimators: [random_forest, xgboost, logistic_regression, mlp]
+  rungs: [all, minus_identified_leak, minus_closure]
+  reuse_cache: r3
+  n_seeds: 5
+  block_size_km: 1.8
