@@ -1,0 +1,17 @@
+# R1 nested extent ladder at one resolution and one cell budget. Units are ordered by distance from the centre in an azimuthal equidistant projection, so every rung contains every narrower one.
+extent_km2,feature_set,n_features,n_units,radius_km,resolution_m,roc_auc_mean,roc_auc_sd,pr_auc_mean,brier_mean,prevalence,n_cells,n_blocks,cells_per_block,n_seeds,block_size_km,buffer_m,estimator
+100.0,elevation_only,1,1,5.6,30.0,0.953586,0.009766,0.954828,0.080742,0.51205,4000,44,90.909,5,1.8,1800.0,random_forest
+100.0,terrain_only,6,1,5.6,30.0,0.771732,0.021673,0.748317,0.223749,0.51205,4000,44,90.909,5,1.8,1800.0,random_forest
+100.0,terrain_and_elevation,7,1,5.6,30.0,0.953765,0.010013,0.953432,0.082635,0.51205,4000,44,90.909,5,1.8,1800.0,random_forest
+1000.0,elevation_only,1,1,17.8,30.0,0.955589,0.005628,0.949509,0.082431,0.52235,4000,319,12.524,5,1.8,1800.0,random_forest
+1000.0,terrain_only,6,1,17.8,30.0,0.825014,0.007552,0.794184,0.181809,0.52235,4000,319,12.524,5,1.8,1800.0,random_forest
+1000.0,terrain_and_elevation,7,1,17.8,30.0,0.963609,0.005798,0.955019,0.070832,0.52235,4000,319,12.524,5,1.8,1800.0,random_forest
+10000.0,elevation_only,1,1,56.4,30.0,0.947404,0.003771,0.930762,0.088059,0.5031,4000,1127,3.547,5,1.8,1800.0,random_forest
+10000.0,terrain_only,6,1,56.4,30.0,0.876652,0.00437,0.839144,0.146319,0.5031,4000,1127,3.547,5,1.8,1800.0,random_forest
+10000.0,terrain_and_elevation,7,1,56.4,30.0,0.960024,0.003012,0.947886,0.074029,0.5031,4000,1127,3.547,5,1.8,1800.0,random_forest
+100000.0,elevation_only,1,10,178.4,30.0,0.879242,0.005158,0.88521,0.135766,0.529,4000,2475,1.616,5,1.8,1800.0,random_forest
+100000.0,terrain_only,6,10,178.4,30.0,0.90325,0.003093,0.905941,0.128684,0.529,4000,2475,1.616,5,1.8,1800.0,random_forest
+100000.0,terrain_and_elevation,7,10,178.4,30.0,0.950511,0.002989,0.944346,0.08619,0.529,4000,2475,1.616,5,1.8,1800.0,random_forest
+1000000.0,elevation_only,1,107,564.2,30.0,0.722855,0.006808,0.702262,0.22788,0.460722,3959,3331,1.189,5,1.8,1800.0,random_forest
+1000000.0,terrain_only,6,107,564.2,30.0,0.92058,0.002585,0.901542,0.112605,0.460722,3959,3331,1.189,5,1.8,1800.0,random_forest
+1000000.0,terrain_and_elevation,7,107,564.2,30.0,0.937113,0.002459,0.916424,0.099431,0.460722,3959,3331,1.189,5,1.8,1800.0,random_forest
