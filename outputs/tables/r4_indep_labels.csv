@@ -1,0 +1,14 @@
+# R4. Trained on JRC surface water, tested on Global Flood Database v3. Different sensor, revisit, period and algorithm; the two share a permanent-water mask, which is stated rather than glossed.
+hybas_id,continent,koppen_group,flood_mechanism,n_events,n_cells,prevalence_training_labels,prevalence_independent_labels,agreement,auc_on_training_labels,auc_on_independent_labels,pr_auc_on_independent_labels,drop,n_seeds,note
+1060014930,af,B,coastal,5,4000,0.5,0.15275,0.64725,0.973336,0.88275,0.471018,0.090586,5,
+2060542740,eu,D,snowmelt,38,4000,0.5,0.14775,0.64725,0.992831,0.86554,0.406232,0.127292,5,
+3060010670,si,E,coastal,1,4000,0.5,0.00025,0.50025,0.932325,0.558915,0.000565,0.373411,5,
+3060021930,si,E,coastal,0,520,0.5,0.0,0.5,,,,,,no overlapping flood event
+4060016210,as,A,coastal,29,4000,0.5,0.22,0.719,0.993177,0.864889,0.518434,0.128288,5,
+4060956230,as,C,pluvial,95,4000,0.5,0.59925,0.87925,0.984719,0.95561,0.96875,0.029109,5,
+5060086750,au,C,coastal,5,4000,0.5,0.08575,0.58375,0.990483,0.803572,0.196238,0.186911,5,
+6060005540,sa,A,coastal,1,4000,0.5,0.0,0.5,,,,,,independent labels are single class in this basin
+6060037950,sa,E,coastal,0,4000,0.5,0.0,0.5,,,,,,no overlapping flood event
+7060256540,na,B,monsoonal,17,4000,0.5,0.0,0.5,,,,,,independent labels are single class in this basin
+8060020220,ar,E,coastal,2,4000,0.5,0.021,0.5195,0.939955,0.814809,0.058321,0.125146,5,
+9060009890,gr,E,coastal,0,4000,0.5,0.0,0.5,,,,,,no overlapping flood event
