@@ -11,7 +11,7 @@ export PYTHONHASHSEED := 0
 export SOURCE_DATE_EPOCH := 1735689600
 
 .DEFAULT_GOAL := check
-.PHONY: check test lint paper figures numbers clean install docker help
+.PHONY: check test lint paper figures numbers arxiv clean install docker help
 
 help:
 	@echo "make check     tests, then the style linter"
@@ -20,6 +20,7 @@ help:
 	@echo "make numbers   regenerate paper/generated/numbers.tex from the manifest"
 	@echo "make paper     paper/build.sh"
 	@echo "make figures   scripts/make_figures.py"
+	@echo "make arxiv     clean-room compile, then arxiv_submission.tar.gz"
 	@echo "make docker    build the analysis container and run the tests inside it"
 	@echo "make install   editable install of provclose plus the pinned stack"
 
@@ -39,6 +40,11 @@ paper:
 
 figures:
 	$(PYTHON) scripts/make_figures.py
+
+# Compiles in a fresh TeX Live container, then rehearses the submission by
+# extracting the archive and building it the way arXiv does.
+arxiv:
+	./scripts/build_arxiv.sh
 
 install:
 	$(PYTHON) -m pip install -r requirements.lock
