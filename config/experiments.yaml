@@ -447,3 +447,48 @@ r5:
   reuse_cache: r3
   n_seeds: 5
   block_size_km: 1.8
+
+# ---------------------------------------------------------------------------
+# L1. Declared at Phase 6, before it ran.
+#
+# A CONVENIENCE SAMPLE. Not a systematic review, single coder, no prevalence
+# claim. PLAN.md Phase 6 says framing this as a review makes the paper
+# rejectable as written, and it is right. It is motivation for the question,
+# not evidence for the answer, and it is labelled that way in the CSV header,
+# in the figure caption and in the text.
+# ---------------------------------------------------------------------------
+l1:
+  source: OpenAlex, title and abstract search, any year
+  query: >-
+    ("flood susceptibility" OR "flood hazard mapping")
+    AND ("random forest" OR "machine learning" OR "GIS-based")
+    AND (AUC OR "area under the curve")
+
+  # Extracted from title and abstract only. No full text is read, so every
+  # field has a coverage fraction and the coverage is reported beside the
+  # result rather than implied by its absence.
+  extract:
+    - reported_auc
+    - study_area_km2
+    - validation_scheme
+    - label_source
+
+  # What counts as each validation scheme, in the order tested. A paper
+  # matching none is recorded as unstated, which is itself the finding worth
+  # having: most papers do not say in the abstract.
+  validation_patterns:
+    spatially_blocked: [spatial cross-validation, spatial block, spatially blocked,
+                        spatial k-fold, block cross-validation]
+    holdout: [hold-out, holdout, train-test split, training and testing,
+              70/30, 80/20, randomly split]
+    kfold: [k-fold, cross-validation, cross validation, tenfold, five-fold]
+
+  label_patterns:
+    satellite: [landsat, sentinel, modis, global surface water, remote sensing,
+                satellite imagery]
+    inventory: [flood inventory, historical flood, flood record, past flood,
+                inventory map]
+    field: [field survey, ground truth, field observation, questionnaire]
+
+  max_records: 600
+  claims_made: none  # the scatter is plotted against R1 and nothing is inferred
