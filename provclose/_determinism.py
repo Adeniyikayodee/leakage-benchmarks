@@ -73,7 +73,11 @@ def apply(cfg: SeedConfig | None = None) -> None:
 def savefig_kwargs() -> dict[str, Any]:
     """Keyword arguments every ``savefig`` call passes.
 
-    ``CreationDate: None`` is what suppresses the wall-clock timestamp that
-    otherwise makes two identical figures differ byte for byte.
+    ``CreationDate: None`` suppresses the wall-clock timestamp that otherwise
+    makes two identical figures differ byte for byte.
+
+    ``Creator`` and ``Producer`` are emptied because the figure files are
+    published alongside the manuscript, and the plotting library and its
+    version number are not part of the paper. Nothing downstream reads them.
     """
-    return {"metadata": {"CreationDate": None}}
+    return {"metadata": {"CreationDate": None, "Creator": "", "Producer": ""}}
