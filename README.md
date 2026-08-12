@@ -1,7 +1,7 @@
 # Removing Data Leakage Does Not Fix Benchmarks
 
-Code, configuration, and manuscript for a single-author preprint, plus
-`provclose`, the diagnostic package it describes.
+Analysis code and configuration for the study described in the accompanying
+paper, together with `provclose`, the diagnostic package it introduces.
 
 The claim: when shortcut pathways are redundant, removing an identified leak
 leaves the evaluation metric unchanged and the benchmark just as
@@ -16,24 +16,25 @@ route to the label.
 
 `provclose` implements the provenance closure and the redundancy ratio. It
 depends only on NumPy and scikit-learn, so the diagnostic can be applied to
-tabular data with no geospatial stack installed; `paper/anc/toy_example.py` is
+tabular data with no geospatial stack installed; `examples/toy_example.py` is
 a self-contained demonstration of that kind.
 
-The remaining directories reproduce the study in the manuscript: the synthetic
-sweep S1 to S4, the real-data experiments R0 to R6, and the literature sample
-L1. Each experiment writes one CSV to `outputs/tables/`, and every number in
-the manuscript is a named cell of one of those files.
+The remaining directories reproduce the study: the synthetic sweep S1 to S4,
+the real-data experiments R0 to R6 over twelve river basins, and the literature
+sample L1. Each experiment writes one CSV to `outputs/tables/`, and the figures
+are rebuilt from those tables by `scripts/make_figures.py`.
 
 ## Layout
 
 ```
-config/      seeds.yaml, synth.yaml (frozen), numbers_manifest.yaml, experiments.yaml
-provclose/   the shippable package
-experiments/ one script per experiment, S1-S4 and R0-R5 and L1
-outputs/     build products. Never hand-edited.
-paper/       main.tex, refs.bib, generated macros, figures, build.sh
-scripts/     style_lint.py, emit_numbers.py, make_figures.py, build_arxiv.sh
-tests/       pytest suite, including the split assertions and the linter's own tests
+config/      seeds.yaml, synth.yaml (frozen), basins.yaml, experiments.yaml
+provclose/   the installable package
+pipeline/    terrain, basin selection, projection, hydrology
+experiments/ one script per experiment: S1-S4, R0-R6, L1
+examples/    toy_example.py, the diagnostic on a plain table
+outputs/     results tables and figures. Never hand-edited.
+scripts/     make_figures.py, resolve_basins.py, stratify_candidates.py
+tests/       pytest suite, including the split assertions
 ```
 
 ## Running it
@@ -42,15 +43,15 @@ tests/       pytest suite, including the split assertions and the linter's own t
 python3 -m pip install -r requirements.lock
 python3 -m pip install -e .
 
-make check          # pytest, then the style linter
-make paper          # lint, emit numbers, compile if TeX is installed
+make check          # run the test suite
+make figures        # rebuild the figures into outputs/figures/
 make docker         # build the analysis container and run the tests inside it
 ```
 
 Every target exports `PYTHONHASHSEED=0` and a fixed `SOURCE_DATE_EPOCH`.
 Both have to be set before the interpreter starts, which is why they live in
-the `Makefile`, `paper/build.sh`, the `Dockerfile`, and the CI workflow rather
-than inside a Python module.
+the `Makefile`, the `Dockerfile`, and the CI workflow rather than inside a
+Python module.
 
 ## The frozen generator specification
 
@@ -67,13 +68,11 @@ a stated reason.
 
 ## Rules this repository is built under
 
-- No number is written into the manuscript by hand. Every one is a cell of a
-  CSV, named in `config/numbers_manifest.yaml`, reaching the paper as a macro.
-- Nothing under `outputs/` or `paper/figures/` is hand-edited. If a figure
-  needs changing, the script changes.
+- Nothing under `outputs/` is hand-edited. If a figure or a table needs
+  changing, the script that writes it changes.
 - Every random operation draws its seed from `config/seeds.yaml`.
 - The style linter runs before every build and never rewrites prose.
-- This paper argues that audits miss leakage, so its own splits are asserted
+- The study argues that audits miss leakage, so its own splits are asserted
   clean before any result is recorded.
 
 ## Provenance
@@ -86,9 +85,9 @@ Water, HydroSHEDS.
 
 ## Citing this work
 
-If you use `provclose` or the results here, cite the paper. `CITATION.cff`
-carries the machine-readable record.
+If you use `provclose` or the results here, please cite the paper.
+`CITATION.cff` carries the machine-readable record.
 
 ## Licence
 
-Code is MIT. See `LICENSE`. The manuscript is CC BY 4.0.
+MIT. See `LICENSE`.

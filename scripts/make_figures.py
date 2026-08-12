@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build every figure.
 
-Nothing under paper/figures/ is ever hand-edited. If a figure needs changing,
+Nothing under outputs/figures/ is ever hand-edited. If a figure needs changing,
 this script changes.
 
 COLOUR. Three categorical slots, validated all-pairs for colour-vision
@@ -34,7 +34,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 import provclose as pc  # noqa: E402
 
-FIGURE_DIR = REPO_ROOT / "paper" / "figures"
+FIGURE_DIR = REPO_ROOT / "outputs" / "figures"
 TABLES = REPO_ROOT / "outputs" / "tables"
 
 # Validated categorical slots, in fixed order. Never cycled, never reassigned.
@@ -320,7 +320,7 @@ def figure_5(plt):
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Build the paper figures.")
+    ap = argparse.ArgumentParser(description="Build the figures.")
     ap.add_argument("figures", nargs="*", type=int, choices=sorted(FIGURES), default=None)
     ap.add_argument("--list", action="store_true")
     args = ap.parse_args(argv)

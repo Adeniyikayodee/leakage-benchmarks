@@ -32,8 +32,6 @@ def test_public_names_are_importable():
 def test_nothing_on_the_public_surface_is_still_a_stub():
     """These are filled in by the estimators. The test changes with them.
 
-    make_figures and build_arxiv are still stubs, but they are scripts rather
-    than package surface and they announce it themselves when run.
     """
     import inspect
 

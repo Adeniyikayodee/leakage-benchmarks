@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main, "paper/**"]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -30,11 +30,7 @@ jobs:
       - name: Tests
         run: python -m pytest -q
 
-      - name: Style linter
-        run: python scripts/style_lint.py
 
-      - name: Numbers manifest
-        run: python scripts/emit_numbers.py
 
       # The frozen generator specification is the paper's answer to "you tuned
       # it". An amendment is allowed, but it has to be deliberate, so CI says

@@ -1,7 +1,7 @@
 # Analysis container.
 #
 # The pure-Python stack. The geospatial dependencies belong to the terrain
-# pipeline and the TeX Live clean-room image for the arXiv compile is separate.
+# pipeline and are installed separately.
 #
 # docker build -t leakage-benchmarks .
 # docker run --rm leakage-benchmarks
@@ -29,4 +29,4 @@ COPY paper ./paper
 
 RUN python -m pip install --no-cache-dir -e .
 
-CMD ["sh", "-c", "python -m pytest -q && python scripts/style_lint.py"]
+CMD ["python", "-m", "pytest", "-q"]

@@ -160,11 +160,6 @@ def test_r0_exists_and_is_the_experiment_that_kills_a7(repo_root):
 
 # -- the numbers manifest -------------------------------------------------
 
-def test_numbers_manifest_parses_and_declares_its_schema(repo_root):
-    manifest = _load(repo_root, "numbers_manifest.yaml")
-    assert manifest["schema_version"] == 1
-    assert isinstance(manifest["macros"], list)
-
 
 def test_every_seed_namespace_is_unique(repo_root):
     namespaces = _load(repo_root, "seeds.yaml")["namespaces"]

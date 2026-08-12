@@ -7,6 +7,7 @@ name = "provclose"
 version = "0.1.0.dev0"
 description = "Provenance closure and redundancy diagnostics for benchmark audits"
 readme = "README.md"
+authors = [{ name = "Kayode Adeniyi" }]
 requires-python = ">=3.11"
 license = { text = "MIT" }
 keywords = ["data leakage", "benchmark", "provenance", "shortcut learning", "audit"]

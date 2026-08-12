@@ -30,8 +30,8 @@ def check_environment(cfg: SeedConfig | None = None) -> None:
     """Raise if the interpreter was not started with the required environment.
 
     ``PYTHONHASHSEED`` cannot be set from inside a running process, so this is
-    a check rather than a fix. ``paper/build.sh``, the ``Makefile``, the
-    ``Dockerfile``, and the CI workflow all export it.
+    a check rather than a fix. The ``Makefile``, the ``Dockerfile`` and the CI
+    workflow all export it.
     """
     cfg = cfg if cfg is not None else load()
     problems = []
@@ -41,7 +41,7 @@ def check_environment(cfg: SeedConfig | None = None) -> None:
         problems.append(
             f"PYTHONHASHSEED is {actual_hashseed!r}, expected "
             f"{str(cfg.pythonhashseed)!r}. It has to be set before the "
-            f"interpreter starts; re-run through `make` or `paper/build.sh`."
+            f"interpreter starts; re-run through `make`."
         )
 
     actual_epoch = os.environ.get("SOURCE_DATE_EPOCH")

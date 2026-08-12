@@ -42,7 +42,7 @@ namespaces:
   - permutation.delta_c # paired permutation test for Delta_C
   - bootstrap.ci
 
-# Asserted by tests/test_determinism.py and exported by paper/build.sh.
+# Asserted by tests/test_determinism.py and exported by every entry point.
 environment:
   pythonhashseed: 0
   source_date_epoch: 1735689600 # 2025-01-01T00:00:00Z, fixed
