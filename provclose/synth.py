@@ -6,7 +6,7 @@ could read it. That commit is the answer to "you tuned the generator until it
 produced your result": at the moment the parameter grid was fixed there was
 nothing to tune it against.
 
-Three feature groups, per PLAN.md Phase 2.
+Three feature groups.
 
 PHYSICAL. Five terrain descriptors, each mixed with noise to a declared
 signal-to-noise ratio. Genuine causal information about where water sits, and
@@ -34,7 +34,7 @@ extent ladder adds windows, each with its own regional base elevation, and the
 spread of those base elevations grows as the domain's linear size to the power
 of the declared Hurst exponent, which is what fractional Brownian relief does.
 Cell size stays at the declared thirty metres at every rung, so extent is never
-confounded with resolution. That is the same control DECISIONS.md C6 required
+confounded with resolution. That is the same control the extent experiment requires
 for R1, applied here.
 """
 
@@ -155,7 +155,7 @@ def leak_subsets(
 
     A symmetric round robin will not do this. With m = 8 factors and subsets of
     size 3, at most two features can be pairwise disjoint, so from k = 3 upward
-    a round robin forces the identified leak to share with somebody and R sticks
+    a round robin forces the identified leak to share with another feature, and R sticks
     near one at every phi. Isolating the identified leak instead is achievable
     at any k, because the other k - 1 features only need m - s factors between
     them and may overlap each other freely.

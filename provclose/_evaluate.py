@@ -1,8 +1,8 @@
 """The evaluation protocol, implemented at best current practice.
 
-PLAN.md section 1.4 lists what the repaired model gets. All of it is here,
-because the paper's claim is negative and a negative claim is only as strong as
-the best version of the thing it defeats:
+Everything the repaired model is given is listed here, because the paper's
+claim is negative and a negative claim is only as strong as the best version
+of the thing it defeats:
 
 * spatially blocked GroupKFold, block size swept, block origin seeded;
 * buffered sampling, so no training cell sits inside the declared buffer of an

@@ -8,7 +8,7 @@
 # nothing if this file is committed alongside the experiment that consumes it.
 #
 # Any change after the freeze commit requires a new commit with a stated reason
-# in RESULTS.md, and the paper must disclose that the specification was amended.
+# in that commit, and the paper must disclose that the specification was amended.
 
 schema_version: 1
 frozen: true
@@ -34,11 +34,11 @@ terrain:
 # Ground-truth label
 # ---------------------------------------------------------------------------
 # y is deterministic given the terrain and the latent factors. Because the rule
-# is known exactly, the oracle ceiling baseline (PLAN.md §4) is computable.
+# is known exactly, the oracle ceiling baseline is computable.
 label:
   rule: depth_to_drainage_below_threshold
   threshold_m: 2.0
-  n_latent_factors: 8             # m in DECISIONS.md C5
+  n_latent_factors: 8 # m in the formalism
   prevalence_target: 0.18         # matched to observed floodplain prevalence
   permanent_water_fraction: 0.04  # for the label-side intervention study (C4)
 
@@ -58,9 +58,7 @@ features:
   #
   # phi controls SUBSET OVERLAP across leak features, and is the parameter that
   # keeps S1 from being tautological. Each leak feature observes a random subset
-  # of size `subset_size` drawn from the m latent factors.
-  #   phi = 1.0 -> identical subsets. Fully redundant. Expect R -> 1.
-  #   phi = 0.0 -> disjoint subsets. Each feature carries unique label
+  # of size `subset_size` drawn from the m latent factors. phi = 1.0 -> identical subsets. Fully redundant. Expect R -> 1. phi = 0.0 -> disjoint subsets. Each feature carries unique label
   #                information. Expect R -> 0: single-leak removal IS informative.
   # R against phi is a reportable result, not a restatement of the setup.
   leaking:
@@ -74,7 +72,7 @@ features:
   support_collapse:
     feature: absolute_elevation
     extent_km2: [1.0e2, 1.0e3, 1.0e4, 1.0e5, 1.0e6]
-    # Constant-N subsampling, per DECISIONS.md C6. Holding n fixed while extent
+    # Constant-N subsampling. Holding n fixed while extent
     # varies is what makes the extent effect identifiable rather than confounded
     # with sample size.
     cells_per_extent: 200000
@@ -98,7 +96,7 @@ evaluation:
 # Redundancy estimator
 # ---------------------------------------------------------------------------
 # R = 1 - delta_1 / delta_C, defined ONLY for feature-side interventions
-# (DECISIONS.md C4). Undefined and reported as NA when delta_C is at or below
+#. Undefined and reported as NA when delta_C is at or below
 # the floor: a benchmark with no shortcut has no repair to assess.
 redundancy:
   delta_c_floor: 0.05
@@ -110,7 +108,7 @@ redundancy:
 # ---------------------------------------------------------------------------
 # All clauses required. Clause 2 is the sentence the paper prints; gating on it
 # is the point. Failure means the central claim is false as stated: write the
-# observed R surface to RESULTS.md, do not start Phase 4, report to the human.
+# observed R surface and stop.
 gate_1:
   at:
     k: 4

@@ -6,9 +6,9 @@ The same twelve basins, the same cells, the same estimator, two designs.
     within    spatially blocked folds inside each basin. This is the number a
               susceptibility paper reports.
     transfer  train on eleven basins, test on the twelfth. This is what a map
-              is asked to do when somebody uses it somewhere new.
+              is asked to do when it is applied somewhere new.
 
-The gap between them is the result. PLAN.md alternative A1, that a high score
+The gap between them is the result. The alternative that a high score
 reflects genuine skill rather than a shortcut, dies here or it survives.
 
 Reported per basin. A mean over twelve basins would hide exactly the thing

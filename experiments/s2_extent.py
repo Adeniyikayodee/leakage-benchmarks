@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""S2: what the evaluation extent does to the metric. PLAN.md Phase 3.
+"""S2: what the evaluation extent does to the metric.
 
 The frozen ladder runs 1.0e2 to 1.0e6 km2 at a fixed thirty-metre cell and a
 fixed cell budget, so neither resolution nor sample size can explain a falling

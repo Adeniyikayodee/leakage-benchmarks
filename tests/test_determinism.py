@@ -1,7 +1,7 @@
-"""Determinism controls. PLAN.md section 7 and DECISIONS.md C9.
+"""Determinism controls.
 
 Two clean-clone rebuilds have to produce byte-identical CSVs and figures. Three
-things break that by default and all three are pinned in Phase 1: the hash
+things break that by default and all three are pinned at the start: the hash
 seed, the source date, and matplotlib's PDF timestamp and SVG id salt.
 
 The ``seeds`` fixture is a parsed SeedConfig. ``seeds_module`` is the module.

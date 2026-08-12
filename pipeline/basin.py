@@ -5,7 +5,7 @@ HTTPS, all reprojected onto the same grid, in the UTM zone of the basin
 centroid at the declared resolution.
 
 Nothing here is copied from earlier work. The algorithms are published and the
-inputs are public; see PLAN.md Phase 4 and DECISIONS.md C1.
+inputs are public.
 """
 
 from __future__ import annotations

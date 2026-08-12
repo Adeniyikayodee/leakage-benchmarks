@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""S4: recover the redundancy count from the removal ladder. PLAN.md Phase 3.
+"""S4: recover the redundancy count from the removal ladder.
 
 R itself cannot recover k, and saying so is more useful than pretending it can.
 R is the one-removal case, and with k interchangeable copies the metric does not

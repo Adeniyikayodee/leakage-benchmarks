@@ -1,6 +1,6 @@
 """Seed derivation. The only sanctioned source of randomness in the package.
 
-PLAN.md prime directive 3: every random operation takes its seed from
+every random operation takes its seed from
 ``config/seeds.yaml``. No bare ``np.random``, no unseeded split, no
 default-seeded estimator.
 

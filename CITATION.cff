@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: If you use this software or the results it produces, please cite the paper.
+title: "provclose: provenance closure and redundancy diagnostics for benchmark leakage audits"
+abstract: >-
+  Implementation of the provenance closure operator and the redundancy ratio R,
+  together with the synthetic and real-data study reported in the accompanying
+  paper. R measures how much of a shortcut pathway survives the removal of an
+  identified leak, and is defined for feature-side interventions only.
+type: software
+authors:
+  - family-names: Adeniyi
+    given-names: Kayode
+license: MIT
+keywords:
+  - data leakage
+  - benchmark evaluation
+  - provenance
+  - spatial cross-validation
+  - flood susceptibility
+references:
+  - type: article
+    title: "Removing Data Leakage Does Not Fix Benchmarks"
+    authors:
+      - family-names: Adeniyi
+        given-names: Kayode

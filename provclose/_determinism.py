@@ -1,8 +1,8 @@
 """Byte-reproducibility controls.
 
-PLAN.md section 7 requires two clean-clone rebuilds to produce byte-identical
+The protocol requires two clean-clone rebuilds to produce byte-identical
 CSVs and figures. Three things break that by default, and all three are set
-here rather than discovered at Phase 7:
+here rather than discovered when the figures are built:
 
 * ``PYTHONHASHSEED`` changes set and dict iteration order between processes;
 * matplotlib stamps a wall-clock ``CreationDate`` into every PDF it writes;

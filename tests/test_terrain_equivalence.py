@@ -3,8 +3,7 @@
 ``provclose._terrain.fill_depressions`` produced the committed S1 and S2
 tables. If it ever returns something different, those tables stop being
 reproducible from this repository and the paper's own reproducibility claim
-fails, which would be an embarrassing way for a paper about auditability to
-come apart.
+fails.
 
 So the reference implementation is frozen here, in full, and the live one is
 required to match it bit for bit. It is deliberately the naive version: slow,

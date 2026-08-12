@@ -18,8 +18,8 @@ one reported as the gate result, because a gate that passes on its most
 favourable point is not a gate.
 
 Exit code 0 if the gate passes, 1 if it does not. A failure is not an error to
-be worked around: it means the paper's central claim is false as stated, and
-PLAN.md says to halt and report.
+be worked around: it means the paper's central claim is false as stated, so
+the study halts here.
 """
 
 from __future__ import annotations
@@ -103,8 +103,7 @@ def main() -> int:
     print(f"\nGATE 1: {'PASS' if passed else 'NO-GO'} (strict reading)")
     if not passed:
         print("\nThe central claim is not supported as stated at this "
-              "configuration. PLAN.md says to write the observed R surface to "
-              "RESULTS.md, not to start Phase 4, and to report to the human.",
+              "configuration. Record the observed R surface and stop.",
               file=sys.stderr)
     return 0 if passed else 1
 

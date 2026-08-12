@@ -8,7 +8,7 @@ R near 1 means single-leak removal recovered almost none of the drop that
 closing the whole pathway recovers. That is the regime where a repair leaves
 the metric unmoved and the analyst reads the stability as an all-clear.
 
-SCOPE CONDITION (DECISIONS.md C4). All three quantities are defined for
+SCOPE CONDITION. All three quantities are defined for
 FEATURE-SIDE interventions only: interventions that drop columns from S and
 leave the estimand untouched. A LABEL-SIDE intervention changes the label
 definition or the evaluation population, so the two metrics are computed on
@@ -45,8 +45,8 @@ __all__ = [
 DEFAULT_DELTA_C_FLOOR = 0.05
 """Below this, the benchmark has no shortcut worth auditing and R is undefined.
 
-Mirrors `redundancy.delta_c_floor` in the frozen config/synth.yaml. Phase 2
-reads the frozen value rather than this constant; the constant exists so the
+Mirrors `redundancy.delta_c_floor` in the frozen config/synth.yaml. The
+experiments read the frozen value rather than this constant; the constant exists so the
 module is usable standalone, which the package README's toy example needs.
 """
 
@@ -138,7 +138,7 @@ def redundancy_ratio(
             "intervention changes the label definition or the evaluation "
             "population, so the two metrics describe different tasks and "
             "their difference has no interpretation. Report both task "
-            "metrics separately. See DECISIONS.md C4."
+            "metrics separately."
         )
 
     for name, value in (("delta_1", delta_one_value), ("delta_C", delta_closure_value)):
@@ -155,7 +155,7 @@ def redundancy_ratio(
 def seed_sd(values: Sequence[float]) -> float:
     """Standard deviation of a metric across the seed sweep.
 
-    The noise floor of PLAN.md section 3, Q6. Population standard deviation,
+    The noise floor of Q6. Population standard deviation,
     over at least two values; anything less is not a floor and raises.
     """
     n = len(values)
@@ -209,7 +209,7 @@ def assess(
     side = InterventionSide(side)
     if side is InterventionSide.LABEL:
         raise LabelSideIntervention(
-            "R is defined for feature-side interventions only. See DECISIONS.md C4."
+            "R is defined for feature-side interventions only."
         )
 
     features = tuple(features)

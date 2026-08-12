@@ -2,10 +2,10 @@
 #
 # Registry of every experiment, its script, its output table, and the claim it
 # discharges. Filled in as each experiment lands. The `kills` column ties each
-# run back to the alternative explanations in PLAN.md section 1.3, so that an
+# run back to the alternative explanations in.3, so that an
 # alternative cannot quietly end up with no experiment against it.
 #
-# tests/test_config.py asserts that every A-number in PLAN.md section 1.3
+# tests/test_config.py asserts that every A-number in.3
 # appears in at least one `kills` list once the corresponding phase is done.
 
 schema_version: 1
@@ -20,13 +20,13 @@ defaults:
 # ---------------------------------------------------------------------------
 # Protocol parameters that config/synth.yaml does not declare.
 #
-# Written and committed at the end of Phase 2, BEFORE any experiment has been
+# Written and committed BEFORE any experiment has been
 # run, for the same reason config/synth.yaml was frozen before any code existed.
 # These are degrees of freedom, and a degree of freedom fixed after seeing a
 # result is not a parameter, it is a choice.
 # ---------------------------------------------------------------------------
 protocol:
-  # PLAN.md section 1.4 requires a declared buffer distance. Two block widths at
+  #.4 requires a declared buffer distance. Two block widths at
   # the smallest swept block size, so the buffer is never wider than a block.
   buffer_m: 1800
 
@@ -44,7 +44,7 @@ protocol:
   # Cells drawn per configuration for the synthetic experiments. The extent
   # sweep uses cells_per_extent from the frozen file instead.
   #
-  # AMENDED at the start of Phase 3, before any experiment had been run, from
+  # AMENDED before any experiment had been run, from
   # 20000. Reason: measured cost. At 20000 cells one evaluation of the full
   # nested protocol takes 25 s, which puts the declared S1 grid at 45 hours.
   # At 8000 it takes 9 s and the AUC is unchanged to three decimal places
@@ -56,7 +56,7 @@ protocol:
   # channel is excluded from its design matrix rather than competing with the
   # mechanism under test.
   #
-  # AMENDED at the start of Phase 3, before any experiment had been run. The
+  # AMENDED before any experiment had been run. The
   # previous entry ran S1 at the widest extent (1.0e5 km2) to make elevation
   # uninformative. Measurement showed that wrecks the blocking: at that extent
   # 20000 cells spread over 424 windows give 14742 spatial blocks, roughly one
@@ -66,7 +66,7 @@ protocol:
   s1_exclude_features: [elevation]
   s1_extent_km2: null            # base extent, the frozen 1024 x 1024 window
 
-  # Terrain coverage for S1. Phase 2 measured the gradient sweep to be very
+  # Terrain coverage for S1. The synthetic study measured the gradient sweep to be very
   # nearly inert: relief exceeds the longitudinal fall by three orders of
   # magnitude, so 0.05 against 0.45 moves the median HAND from 23 m to 22 m.
   # The k, sigma and phi grid is run in full at the primary terrain; the full
@@ -79,7 +79,7 @@ protocol:
   s1_seeds_gate: 20
   s1_seeds_sweep: 5
 
-  # ---- real-data pipeline, declared at Phase 4 before any basin is routed --
+  # ---- real-data pipeline, declared before any basin is routed --
   #
   # config/basins.yaml fixes the contributing-area threshold per basin by
   # matching a drainage density rather than applying one cell count to windows
@@ -99,11 +99,11 @@ protocol:
   # Maximum depression area fraction after conditioning. Above this the window
   # is flagged in the output rather than silently routed, because it is the
   # signature that HAND has collapsed across a flat, which is the failure the
-  # synthetic generator hit at Phase 2.
+  # synthetic generator hit.
   max_depression_fraction: 0.20
 
   # R1's extent ladder is built from MANY separately routed windows, not one
-  # enormous one. Declared at Phase 4, before R1 runs, with the measurement
+  # enormous one. Declared before R1 runs, with the measurement
   # behind it.
   #
   # One routed window of 1.0e6 km2 at 30 m is 1.1 billion cells and about 50 GB,
@@ -123,14 +123,14 @@ protocol:
   r1_window_source: basin # each rung adds whole basin windows
 
 # ---------------------------------------------------------------------------
-# R0. Declared at Phase 5, before the experiment ran.
+# R0. Declared before the experiment ran.
 #
 # R0 exists because the observation this paper opens on was recorded in prose
 # with no artefact behind it. Both configurations are re-derived here and the
 # recollection is never printed as a number.
 #
 # The design is two by three, and the two axes are NOT symmetric. That is the
-# point, and it is DECISIONS.md C4 made concrete on a real case.
+# point, and it is the feature-side rule made concrete on a real case.
 #
 #   LABEL SIDE. Excluding permanent water from both classes changes the
 #   evaluation population, so it changes the estimand. The two label
@@ -146,8 +146,8 @@ r0:
   # a field plot coordinate and none is used anywhere.
   #
   # CORRECTED 2026-08-11, before R0 produced any result. The first declared
-  # coordinate was [6.15, 9.17], which I wrote from memory rather than looking
-  # it up, and it sits about 45 km north-west of the town on dry interfluve:
+  # coordinate was [6.15, 9.17], recorded from memory rather than from a
+  # gazetteer. It sits about 45 km north-west of the town on dry interfluve:
   # the window it defines contains 33 seasonally wet cells and no permanent
   # water at all, so no model can be fitted in it. The value below is what a
   # public gazetteer returns for the named town, which is an external fact
@@ -185,7 +185,7 @@ r0:
   n_cells: 8000
 
 experiments:
-  # ---- Phase 3, synthetic -------------------------------------------------
+  # ---- synthetic -------------------------------------------------
   - id: s1
     script: experiments/s1_redundancy.py
     output: outputs/tables/s1_redundancy.csv
@@ -214,7 +214,7 @@ experiments:
     kills: [A6]
     status: not_started
 
-  # ---- Phase 5, real data -------------------------------------------------
+  # ---- real data -------------------------------------------------
   - id: r0
     script: experiments/r0_baseline.py
     output: outputs/tables/r0_baseline.csv
@@ -257,18 +257,18 @@ experiments:
     kills: [A2]
     status: not_started
 
-  # ---- Phase 6, literature ------------------------------------------------
+  # ---- literature ------------------------------------------------
   - id: l1
     script: experiments/l1_literature_scatter.py
     output: outputs/tables/l1_literature.csv
     sweep: []
     kills: []
     status: not_started
-    # Non-systematic, single-coder, no prevalence claim. PLAN.md Phase 6.
+    # Non-systematic, single-coder, no prevalence claim.
     # This caveat is repeated in the CSV header and in the paper.
 
 # ---------------------------------------------------------------------------
-# R1. Declared at Phase 5, before the experiment ran.
+# R1. Declared before the experiment ran.
 #
 # The extent ladder is built from multiple separately routed windows, per the
 # construction declared above. Measured: the three narrow rungs fall inside the
@@ -284,9 +284,9 @@ experiments:
 r1:
   centre_from: r0.site # the region the worked case is in
   extents_km2_from: config/synth.yaml features.support_collapse.extent_km2
-  # AMENDED 2026-08-11, on the human's ruling, after the first run was stopped.
+  # AMENDED 2026-08-11, after the first run was stopped.
   #
-  # The frozen file declares 200,000 cells per rung and DECISIONS.md C6 applies
+  # The frozen file declares 200,000 cells per rung and that would apply
   # that to R1. It is arithmetically impossible at the narrow end: a 100 km2
   # window at 30 m contains 111,111 cells in total, before any label filter.
   # This is a counting argument and needed no result to discover, which is the
@@ -311,7 +311,7 @@ r1:
   # would have collapsed the ladder from four orders of magnitude to two and
   # lost the end where support collapse is strongest.
   cells_per_extent: 4000
-  cells_per_extent_amended_from: 200000 # config/synth.yaml, via DECISIONS.md C6
+  cells_per_extent_amended_from: 200000 # config/synth.yaml, amended below
 
   # Three sets, because the question is which channel the extent acts on and
   # not whether models get worse. R0 already showed a full model holding at
@@ -335,7 +335,7 @@ r1:
   # five rungs by three feature sets is the budget that fits an overnight run.
 
 # ---------------------------------------------------------------------------
-# R2. Declared at Phase 5, before the experiment ran.
+# R2. Declared before the experiment ran.
 #
 # Two designs on the same twelve basins and the same cells.
 #
@@ -344,7 +344,7 @@ r1:
 #   transfer leave-one-basin-out, training on eleven and testing on the
 #            twelfth, which is what a map is asked to do when it is used
 #
-# The gap between them is the quantity. Alternative A1 in PLAN.md section 1.3,
+# The gap between them is the quantity. Alternative A1 in.3,
 # that a high score reflects genuine skill, dies here or it does not die.
 # ---------------------------------------------------------------------------
 r2:
@@ -360,12 +360,12 @@ r2:
   cells_per_basin: 4000
   n_seeds: 5
 
-  # Reported as a distribution over basins, never as a mean. PLAN.md section 3:
-  # the unit of analysis is the basin.
+  # Reported as a distribution over basins, never as a mean. The unit of
+  # analysis is the basin.
   report: [per_basin_auc, median, iqr, min, max]
 
 # ---------------------------------------------------------------------------
-# R3. Declared at Phase 5, before the experiment ran.
+# R3. Declared before the experiment ran.
 #
 # This is where the redundancy claim lives or dies on real data. R0 came back
 # with delta_C below the floor at both its windows, so the paper's headline
@@ -413,7 +413,7 @@ r3:
     threshold: outlier_rule_on_training_dissimilarity
 
 # ---------------------------------------------------------------------------
-# R4 and R5. Declared at Phase 5, before either ran.
+# R4 and R5. Declared before either ran.
 # ---------------------------------------------------------------------------
 r4:
   # Train on the surface-water labels every other experiment uses, test on
@@ -449,10 +449,10 @@ r5:
   block_size_km: 1.8
 
 # ---------------------------------------------------------------------------
-# L1. Declared at Phase 6, before it ran.
+# L1. Declared before it ran.
 #
 # A CONVENIENCE SAMPLE. Not a systematic review, single coder, no prevalence
-# claim. PLAN.md Phase 6 says framing this as a review makes the paper
+# claim. The protocol says framing this as a review makes the paper
 # rejectable as written, and it is right. It is motivation for the question,
 # not evidence for the answer, and it is labelled that way in the CSV header,
 # in the figure caption and in the text.

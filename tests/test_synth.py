@@ -1,6 +1,6 @@
 """The generator: latent factors, the phi mechanism, terrain, and the sampler.
 
-Kept to small grids. The full grid is Phase 3's business; what is checked here
+Kept to small grids. The full grid belongs to the sweep; what is checked here
 is that each piece does what the frozen specification says it does.
 """
 
@@ -178,7 +178,7 @@ def test_generation_is_reproducible_from_the_seed_index(spec):
 
 
 def test_widening_the_extent_never_changes_the_cell_size(spec):
-    """Extent must not be confounded with resolution. DECISIONS.md C6."""
+    """Extent must not be confounded with resolution."""
     narrow = generate(spec, k=2, sigma=0.1, phi=1.0, seed_index=0,
                       grid_shape=(128, 128), n_cells=400, extent_km2=1.0e2)
     wide = generate(spec, k=2, sigma=0.1, phi=1.0, seed_index=0,

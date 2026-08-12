@@ -6,12 +6,11 @@ counterexamples. Absolute elevation over one floodplain window is the worked
 case. The metric earned that way is a property of the extent, not of the
 model, and it does not survive a wider domain.
 
-The design control is constant-N subsampling (DECISIONS.md C6). Drawing the
+The design control is constant-N subsampling. Drawing the
 same number of cells at every extent is what makes the extent effect
 identifiable, because otherwise a falling curve is equally well explained by
 sample size. The draw is stratified by label so prevalence is held too.
 
-Phase 1 is the skeleton.
 """
 
 from __future__ import annotations
@@ -88,7 +87,7 @@ def subsample_constant_n(
 ) -> np.ndarray:
     """Draw exactly ``n`` indices, holding prevalence fixed when ``stratify``.
 
-    The control that makes the extent effect identifiable, per DECISIONS.md C6.
+    The control that makes the extent effect identifiable.
     Without it a falling curve is equally well explained by sample size, and the
     figure means nothing.
 

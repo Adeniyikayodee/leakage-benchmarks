@@ -1,6 +1,4 @@
-"""The evaluation protocol, and the redundancy assessment that runs on top of it.
-
-PLAN.md section 1.4 is a list of five things the repaired model gets. Each one
+"""The evaluation protocol, and the redundancy assessment that runs on top of it..4 is a list of five things the repaired model gets. Each one
 is checked here, because a negative claim rests on the competitor being at full
 strength and "we implemented best practice" is not a testable sentence.
 """
@@ -73,7 +71,7 @@ def test_blocked_folds_never_split_a_block():
         assert_groups_disjoint(groups, train, test)
 
 
-# -- the protocol ---------------------------------------------------------
+# -- the evaluation protocol ---------------------------------------------------------
 
 def test_evaluation_reports_more_than_an_auc():
     X, y, coords = toy_problem()

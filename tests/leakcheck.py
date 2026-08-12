@@ -1,6 +1,6 @@
 """Reusable split assertions.
 
-PLAN.md prime directive 5: this paper argues that audits miss leakage, so it
+this paper argues that audits miss leakage, so it
 cannot itself contain leakage. Every experiment's splits are run through these
 assertions before its result is considered complete.
 

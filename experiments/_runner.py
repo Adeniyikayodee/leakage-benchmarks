@@ -114,8 +114,7 @@ class Table:
         Writing only at the end means a run that dies at hour nine has produced
         nothing at all. Rewriting the file each time costs microseconds against
         configurations that take minutes, so there is no reason to hold results
-        in memory. Learned the hard way: the S1 sweep spent ten hours with every
-        row unwritten.
+        in memory. An early S1 sweep ran for ten hours with every row unwritten.
         """
         self.rows.append(row)
         self._emit(self.partial)

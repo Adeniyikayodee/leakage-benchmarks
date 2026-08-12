@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""S3: does spatial blocking change either result? PLAN.md Phase 3.
+"""S3: does spatial blocking change either result?.
 
 Kill shot 5 says spatial cross-validation never claimed to fix leakage, and the
 paper must not overstate what blocking does or does not do. So this runs the

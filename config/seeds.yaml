@@ -3,7 +3,7 @@
 # Every random operation in this repository draws its seed from this file.
 # Nothing calls numpy.random directly, no estimator is constructed on its
 # default seed, and no split is drawn without a declared namespace.
-# PLAN.md prime directive 3. provclose._seeds is the only sanctioned reader.
+#. provclose._seeds is the only sanctioned reader.
 #
 # Seeds are DERIVED, not listed. A single master is combined with a namespace
 # string and an integer index through SHA-256. Two consequences, both wanted:

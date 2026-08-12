@@ -1,11 +1,10 @@
 # Analysis container.
 #
-# Phase 1 scope: the pure-Python stack only. The geospatial dependencies
-# arrive with the terrain pipeline at Phase 4, and the TeX Live clean-room
-# image for the arXiv compile test is separate and arrives at Phase 9.
+# The pure-Python stack. The geospatial dependencies belong to the terrain
+# pipeline and the TeX Live clean-room image for the arXiv compile is separate.
 #
-#   docker build -t leakage-benchmarks:phase1 .
-#   docker run --rm leakage-benchmarks:phase1
+# docker build -t leakage-benchmarks .
+# docker run --rm leakage-benchmarks
 
 FROM python:3.13-slim
 

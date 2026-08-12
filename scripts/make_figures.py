@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build every figure. PLAN.md Phase 7.
+"""Build every figure.
 
 Nothing under paper/figures/ is ever hand-edited. If a figure needs changing,
 this script changes.

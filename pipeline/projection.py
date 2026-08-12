@@ -1,6 +1,6 @@
 """Projection and windowing for a basin.
 
-PLAN.md Phase 4 requires the UTM zone to come from the basin centroid rather
+The protocol requires the UTM zone to come from the basin centroid rather
 than being hardcoded, and config/basins.yaml requires that a basin spanning
 more than its centroid's zone is never silently reprojected: the distortion is
 computed and recorded instead.

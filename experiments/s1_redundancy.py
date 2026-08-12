@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""S1: the redundancy sweep. PLAN.md Phase 3, and the input to GATE 1.
+"""S1: the redundancy sweep, and the input to GATE 1.
 
 Sweeps k, sigma and phi across the frozen grid and reports delta_1, delta_C, R
 and the seed standard deviation at every point.
@@ -15,7 +15,7 @@ a reason that has nothing to do with redundancy. Excluding it isolates the
 mechanism under test rather than confounding two of them.
 
 TERRAIN IS HELD AT THE PRIMARY HURST AND GRADIENT. The frozen file sweeps both,
-but Phase 2 measured the gradient sweep to be very nearly inert: relief exceeds
+but The synthetic study measured the gradient sweep to be very nearly inert: relief exceeds
 the longitudinal fall by three orders of magnitude, so running 0.05 against 0.45
 changes the median HAND by one metre in twenty-three. The full terrain grid is
 run as a separate, smaller arm at the gate configuration only. This is a

@@ -1,12 +1,11 @@
 """The split assertions, and proof that they fire.
 
-PLAN.md prime directive 5. At Phase 1 there are no experiments to check, so
-what is tested here is the checker: each assertion is shown to pass on a clean
-split and to raise on a leaking one. An assertion that has never been seen to
-fail is not evidence of anything.
+What is tested here is the checker itself. Each assertion is shown to pass on
+a clean split and to raise on a leaking one, because an assertion that has
+never been seen to fail is not evidence of anything.
 
-From Phase 3 onward every experiment's splits are passed through these before
-its result is written to outputs/tables/.
+Every experiment's splits are passed through these before its result is
+written to outputs/tables/.
 """
 
 from __future__ import annotations

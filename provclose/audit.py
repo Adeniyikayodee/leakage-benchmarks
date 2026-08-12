@@ -5,7 +5,7 @@ target, coordinates, a declared provenance DAG, and the leaks they believe they
 have found. The report answers the question a single metric cannot: whether the
 repair they are about to make would be informative if it worked.
 
-What it prints is PLAN.md section 7's recommendation, in the order that
+What it prints is the paper's recommendation, in the order that
 recommendation gives. Not a scalar. The ablation ladder, R with its scope
 condition, the evaluation extent beside every metric, and calibration next to
 discrimination.

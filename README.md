@@ -12,14 +12,17 @@ This is not about test-set contamination in language models. It is about the
 audit procedure applied to a benchmark whose shortcuts have more than one
 route to the label.
 
-## State
+## What is here
 
-Phase 1 of nine. Scaffold only. `provclose` is a skeleton: the interfaces and
-the scope condition are fixed and tested, the estimators arrive in Phase 2.
-No experiment has been run and no number exists yet.
+`provclose` implements the provenance closure and the redundancy ratio. It
+depends only on NumPy and scikit-learn, so the diagnostic can be applied to
+tabular data with no geospatial stack installed; `paper/anc/toy_example.py` is
+a self-contained demonstration of that kind.
 
-`PLAN.md` is the build specification. `DECISIONS.md` records rulings that
-override it. `RESULTS.md` is the running log, appended after every phase.
+The remaining directories reproduce the study in the manuscript: the synthetic
+sweep S1 to S4, the real-data experiments R0 to R6, and the literature sample
+L1. Each experiment writes one CSV to `outputs/tables/`, and every number in
+the manuscript is a named cell of one of those files.
 
 ## Layout
 
@@ -80,6 +83,11 @@ analysis by the same author. No code from that project is used here. The
 terrain pipeline is implemented from published algorithms against public,
 unauthenticated inputs: Copernicus DEM, ESA WorldCover, JRC Global Surface
 Water, HydroSHEDS.
+
+## Citing this work
+
+If you use `provclose` or the results here, cite the paper. `CITATION.cff`
+carries the machine-readable record.
 
 ## Licence
 

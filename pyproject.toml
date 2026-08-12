@@ -37,9 +37,8 @@ Source = "https://github.com/Adeniyikayodee/leakage-benchmarks"
 
 [tool.setuptools]
 packages = ["provclose"]
-# `pipeline` is repository infrastructure, not part of the shipped package.
-# provclose must stay installable on numpy, pandas and scikit-learn alone so
-# its README example can be tabular, per PLAN.md section 7.
+# `pipeline` is repository infrastructure, not part of the shipped package. provclose must stay installable on numpy, pandas and scikit-learn alone so
+# its README example can be tabular.
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

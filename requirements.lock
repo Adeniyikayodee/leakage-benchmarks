@@ -17,11 +17,11 @@ matplotlib==3.10.3
 PyYAML==6.0.2
 pytest==9.0.2
 
-# First imported in Phase 3, by the model-class arm of the evaluation grid in
-# config/synth.yaml. Pinned to the version resolved at Phase 1 so the lock is
+# Imported by the model-class arm of the evaluation grid in
+# config/synth.yaml. Pinned to the version first resolved so the lock is
 # stable rather than floating until the phase that needs it.
 xgboost==3.4.0
 
-# Geospatial stack arrives at Phase 4 with the terrain pipeline:
+# Geospatial stack, used by the terrain pipeline:
 # rasterio, rioxarray, pyproj, shapely, geopandas, pysheds. Pinned then, once
 # they have been resolved and imported, and not before.

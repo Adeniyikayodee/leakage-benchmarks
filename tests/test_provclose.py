@@ -1,8 +1,7 @@
 """The package surface, and the one rule that is already load-bearing.
 
-Most of provclose is a Phase 2 skeleton. What is real in Phase 1 is the scope
-condition from DECISIONS.md C4: R is defined for feature-side interventions
-only, and asking for it across a label-side change raises rather than
+The load-bearing rule is the scope condition: R is defined for feature-side
+interventions only, and asking for it across a label-side change raises rather than
 returning a number. That rule is tested here from the first commit, because it
 is the thing the paper's second contribution rests on.
 """
@@ -31,7 +30,7 @@ def test_public_names_are_importable():
 
 
 def test_nothing_on_the_public_surface_is_still_a_stub():
-    """Phase 2 filled these in. The test changes with them rather than lingering.
+    """These are filled in by the estimators. The test changes with them.
 
     make_figures and build_arxiv are still stubs, but they are scripts rather
     than package surface and they announce it themselves when run.

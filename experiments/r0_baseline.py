@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""R0: re-derive the opening observation. PLAN.md Phase 5, DECISIONS.md C3.
+"""R0: re-derive the opening observation. .
 
 The observation this paper opens on was recorded in prose, in a docstring, with
 no run behind it. A paper about provenance cannot quote a number that has none,
@@ -124,7 +124,7 @@ def label_pool(window, routed, cfg, leaky_labels: bool):
 
     The label-side intervention is exactly this function's `leaky_labels` flag:
     with it set, permanent water counts as a positive, which is the model
-    relocating a river nobody needs a model to find.
+    relocating a river that requires no model to locate.
     """
     occ = window.occurrence
     labels = cfg["labels"]

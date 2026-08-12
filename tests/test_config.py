@@ -4,7 +4,7 @@ config/synth.yaml was committed alone as the repository's root commit and is
 the paper's answer to "you tuned the generator". These checks do not change it.
 They assert that what it declares is internally consistent and agrees with
 config/seeds.yaml, so that a typo in the frozen file is found now rather than
-after Phase 3 has run.
+after the synthetic study has run.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ def test_synth_and_seeds_agree_on_the_source_date(repo_root, seeds):
 
 
 def test_redundancy_is_scoped_to_feature_side_interventions(repo_root):
-    """DECISIONS.md C4, in the frozen file rather than only in the prose."""
+    """in the frozen file rather than only in the prose."""
     synth = _load(repo_root, "synth.yaml")
     assert synth["redundancy"]["intervention_side"] == "feature"
 
@@ -77,7 +77,7 @@ def test_gate_1_is_evaluated_at_a_point_the_sweep_actually_visits(repo_root):
 
 
 def test_gate_1_carries_all_three_clauses(repo_root):
-    """Clause two is the sentence the paper prints. DECISIONS.md C5."""
+    """Clause two is the sentence the paper prints."""
     require = " ".join(_load(repo_root, "synth.yaml")["gate_1"]["require"])
     assert "R >= 0.80" in require
     assert "delta_1 < 0.5 * sd_seed" in require
@@ -85,7 +85,7 @@ def test_gate_1_carries_all_three_clauses(repo_root):
 
 
 def test_block_size_sweep_matches_the_best_practice_protocol(repo_root):
-    """PLAN.md section 1.4. A narrower sweep would weaken the competitor."""
+    """. A narrower sweep would weaken the competitor."""
     blocking = _load(repo_root, "synth.yaml")["evaluation"]["spatial_blocking"]
     assert blocking["block_size_km"] == [0.9, 1.8, 3.6, 7.2]
     assert set(blocking["enabled"]) == {True, False}
@@ -100,8 +100,8 @@ def test_all_four_model_classes_are_declared(repo_root):
 def test_extent_sweep_spans_four_orders_of_magnitude(repo_root):
     """Read through as_float_list: PyYAML leaves `1.0e6` as a string.
 
-    Found at Phase 1 by this test. The frozen file is not amended for it; see
-    provclose.synth.as_float_list for why, and RESULTS.md for the record.
+    Found by this test. The frozen file is not amended for it; see
+    provclose.synth.as_float_list for why, and the commit history for the record.
     """
     collapse = _load(repo_root, "synth.yaml")["features"]["support_collapse"]
     extents = as_float_list(
@@ -127,7 +127,7 @@ def test_as_float_list_raises_on_anything_that_is_not_a_number():
 
 
 def test_metrics_include_what_roc_auc_hides(repo_root):
-    """PLAN.md section 3: PR-AUC and calibration are reported, not optional."""
+    """PR-AUC and calibration are reported, not optional."""
     metrics = _load(repo_root, "synth.yaml")["evaluation"]["metrics"]
     assert {"roc_auc", "pr_auc", "brier"} <= set(metrics)
 
@@ -135,7 +135,7 @@ def test_metrics_include_what_roc_auc_hides(repo_root):
 # -- the experiment registry ---------------------------------------------
 
 def test_every_alternative_explanation_has_an_experiment_against_it(repo_root):
-    """PLAN.md section 1.3, A1 to A7. An alternative with no experiment is an
+    """.3, A1 to A7. An alternative with no experiment is an
     alternative that survives to review."""
     registry = _load(repo_root, "experiments.yaml")
     covered = {a for e in registry["experiments"] for a in (e.get("kills") or [])}
@@ -151,7 +151,7 @@ def test_experiment_ids_and_outputs_are_unique(repo_root):
 
 
 def test_r0_exists_and_is_the_experiment_that_kills_a7(repo_root):
-    """DECISIONS.md C3. The opening numbers are re-derived, never quoted."""
+    """. The opening numbers are re-derived, never quoted."""
     experiments = _load(repo_root, "experiments.yaml")["experiments"]
     r0 = next(e for e in experiments if e["id"] == "r0")
     assert "A7" in r0["kills"]

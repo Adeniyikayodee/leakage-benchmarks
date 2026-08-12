@@ -4,7 +4,7 @@
 #
 # This file contains the rule and NO resolved basin list. It is committed
 # before the list is resolved, in its own commit, so that the rule provably
-# predates the basins it selects. PLAN.md Phase 4 requires the two commits in
+# predates the basins it selects. The protocol requires the two commits in
 # that order, and the reason is the paper's own subject: a paper about
 # methodological rigour cannot choose its study areas after seeing which ones
 # give the desired answer.
@@ -13,7 +13,7 @@
 # commit, under `resolved:`, together with every candidate's stratification
 # values and the reason any candidate was excluded. Nothing about this rule may
 # change in that commit. If the rule turns out to be unexecutable as written,
-# it is amended in its own commit with a stated reason in RESULTS.md, and the
+# it is amended in its own commit with the reason stated there, and the
 # paper discloses that the rule was amended.
 
 schema_version: 1
@@ -69,9 +69,9 @@ candidates:
     - ice_or_snow_fraction_above: 0.25 # WorldCover class 70; a different mechanism
 
 # ---------------------------------------------------------------------------
-# Stratification. PLAN.md Phase 4 names five variables. Each is defined here
+# Stratification. The protocol names five variables. Each is defined here
 # by how it is computed, not by reference to an attribute table, so that the
-# rule does not depend on a field name in somebody else's schema.
+# rule does not depend on a field name in an external schema.
 # ---------------------------------------------------------------------------
 stratify:
   - variable: longitudinal_fall_m_per_km
@@ -138,7 +138,7 @@ selection:
 # ---------------------------------------------------------------------------
 # Published high-AUC study areas
 #
-# PLAN.md requires at least three basins that are the subject of published
+# The design requires at least three basins that are the subject of published
 # flood-susceptibility models reporting high AUC. Naming them here from memory
 # would be exactly the error this paper is about, so the QUERY is frozen and
 # the papers are identified by running it, with the result recorded in the
@@ -150,7 +150,7 @@ published_studies:
     ("flood susceptibility" OR "flood hazard mapping")
     AND ("random forest" OR "machine learning" OR "GIS-based")
     AND (AUC OR "area under the curve")
-  # AMENDED 2026-08-10, before any basin was resolved, on the human's ruling.
+  # AMENDED 2026-08-10, before any basin was resolved.
   # The frozen source was Scopus, title-abstract-keyword. api.elsevier.com
   # returns 401: it requires an institutional subscription and an API key that
   # is not available here, so the rule was not executable as written. OpenAlex

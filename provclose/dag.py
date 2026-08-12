@@ -37,7 +37,7 @@ the elevation model, which is not a label determinant. Absolute elevation stays
 outside too, which is correct. Support collapse is a different mechanism and the
 paper treats it as one.
 
-The estimator is only as good as the declaration. PLAN.md limitation 3 says so
+The estimator is only as good as the declaration. The paper says so
 plainly: a wrong DAG gives a wrong closure, and nothing here can check the
 declaration against the world.
 """

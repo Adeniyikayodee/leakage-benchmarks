@@ -30,4 +30,4 @@ Every script:
 - records the number of seeds and the seed standard deviation alongside every
   mean
 
-None of them exist yet. Phase 1 is the scaffold.
+Each writes one CSV into `outputs/tables/`.
