@@ -1,0 +1,17 @@
+{
+  "upload_type": "software",
+  "title": "provclose: provenance closure and redundancy diagnostics for benchmark leakage audits",
+  "description": "<p>Implementation of the provenance closure operator and the redundancy ratio R, together with the synthetic and real-data study reported in the paper <em>Removing Data Leakage Does Not Fix Benchmarks</em>. R measures how much of a shortcut pathway survives the removal of an identified leak, and is defined for feature-side interventions only.</p><p>The repository carries the frozen generator specification, committed alone as the root commit before any code existed that could read it, the basin selection rule, every experiment script, and the result tables from which each number in the manuscript is generated.</p>",
+  "creators": [
+    { "name": "Adeniyi, Kayode" }
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "keywords": [
+    "data leakage",
+    "benchmark evaluation",
+    "provenance",
+    "spatial cross-validation",
+    "flood susceptibility"
+  ]
+}
